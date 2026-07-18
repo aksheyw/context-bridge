@@ -21,7 +21,7 @@ Then summarize back to me in 5 bullets:
 - What we're building + who it's for + who it's NOT for
 - What's pending and priority (top 3-5 items)
 - Top 3 risks
-- Today's first task — a concrete 60-min plan
+- Today's first task: a concrete 60-min plan
 - The killer demo or output for the next session
 
 After your summary, ask me:
