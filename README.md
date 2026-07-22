@@ -1,44 +1,95 @@
-# context-bridge: A Claude Code Skill for Cross-Session Continuity
+<div align="center">
 
-> **Resume any Claude Code session in 30 seconds, not 30 minutes.**
-> Every project gets a tiny structured wiki + a generated handoff prompt that compounds session knowledge instead of losing it.
+# 🌉 context-bridge: a Claude Code skill for cross-session continuity
 
-This is a Claude Code skill that scaffolds a `.claude/wiki/` per project, runs an 11-step protocol at session-close, and prints a paste-and-resume prompt for the next session. Three small files give the next-session model warm context in under 30 seconds, instead of re-loading five files and re-deriving last week's decisions. It also writes two honesty rules into your project's `CLAUDE.md` that keep the wiki trustworthy over weeks (more on that below).
+### Resume any session in 30 seconds, not 30 minutes.
 
-## Why I built this
+![requires](https://img.shields.io/badge/requires-Claude%20Code-D97757) ![install](https://img.shields.io/badge/install-one%20command-blue) ![wiki](https://img.shields.io/badge/wiki-3%20core%20files-0E9384) ![resume](https://img.shields.io/badge/resume-30%20seconds-1B2A4A) ![license](https://img.shields.io/badge/license-MIT-green)
 
-I'd close a Claude Code session on Friday, sit back down Monday, and burn 20-30 minutes re-loading the same five files just to remember where the work was. Sometimes Claude would hallucinate the missing context instead of asking. Either way, real productive time was gone before any actual work happened.
+</div>
 
-I tried snapshot tools, manual TODO files, and pasting old conversations. None of them compounded: every session started cold, and the same gotchas got re-discovered weekly.
+---
 
-The fix turned out to be two things bolted together:
+Claude Code is Anthropic's AI assistant for writing software, and it starts every conversation
+knowing nothing about the last one. This skill, a markdown file of instructions it loads, gives each
+project a small wiki, then writes a paste-and-resume note when you finish, so the next one starts warm.
 
-1. **A small structured wiki** (inspired by [Andrej Karpathy's LLM Wiki gist](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)) that captures non-obvious decisions + bugs + current focus, not session transcripts.
-2. **A handoff prompt** generated at session close that warm-starts the next session by reading just three small files (`_hot.md`, `_log.md`, `_findings.md`).
+I've been running it on my own work since April 2026. It's now the convention in 16 of my projects,
+the biggest of those wikis at 358 pages. It's for solo work that runs across many sessions.
 
-After 6 months of dogfooding across multiple projects, I packaged the convention as a Claude Code skill so it travels with me, and so other solo devs working on multi-session projects could try it.
+<img src="docs/assets/cold-start-vs-warm-start.svg" width="100%"
+     alt="Without context-bridge: you close a session on Friday, nothing carries over, and Monday costs 20 to 30 minutes re-reading the same five files. With context-bridge: you say save and sync on Friday, which writes _hot.md, _log.md and _findings.md plus a paste-and-resume prompt, and Monday starts warm in 30 seconds.">
 
-## What's in this repo
+## Every Monday used to cost me half an hour
 
-| Path | Purpose | Lines |
-|------|---------|-------|
-| `skill/SKILL.md` | The skill body: drop into `~/.claude/skills/context-bridge/` | 169 |
-| `skill/commands/` | 5 slash commands: `cb-init`, `cb-status`, `cb-ingest`, `cb-save-sync`, `cb-handoff` | 606 |
-| `skill/templates/` | 7 scrubbed templates: `_hot`, `_log`, `_findings`, `_schema`, `decision`, `gotcha`, `CLAUDE.md.snippet` | 293 |
-| `skill/references/` | 8 deep references loaded on demand: protocol canon, handoff template, wiki structure, honesty rules, findings register, secret-scan guidance, migration playbook, Karpathy schema delta | 1,176 |
-| `.githooks/pre-commit` | Opt-in entropy-required secret + `.cb-scrub-list` proper-noun scan; bash-3.2 portable | 163 |
-| `.github/workflows/pii-scrub-check.yml` | CI mirror of the hook + SKILL.md 200-line budget check | 132 |
-| `examples/ExampleApp/` | Fictional todo CLI with 3 session snapshots + full finding-lifecycle demo | ~1,100 |
-| `docs/` | 11 spillover docs: why, getting-started, install-verification, what-this-is-not, when-not-to-use, adapting-to-other-tools, vs-other-skills, compatibility, faq, success-criteria, obsidian | ~1,150 |
-| `LICENSE` | MIT | n/a |
+I'd close a session on Friday, sit back down on Monday, and burn 20 to 30 minutes re-loading the same
+five files just to remember where the work was. Sometimes Claude would fill the gap by inventing the
+missing context instead of asking, which was worse. Either way the productive time was gone before any
+work started.
 
-## Handoff prompts + honesty rules
+I tried snapshot tools, manual TODO files, and pasting old conversations back in. None of them
+compounded, so every session started cold and the same gotchas got rediscovered weekly. Saving whole
+transcripts is too noisy and hand-written summaries decay in a week. What finally worked was two things
+bolted together: a small structured wiki that captures decisions and bugs rather than transcripts, and
+a handoff prompt generated at session close. The wiki idea comes from
+[Andrej Karpathy's LLM Wiki gist](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f).
+What I added to it is `_hot.md`, `_findings.md`, `decisions/` and `gotchas/`, plus the handoff, the
+protocol and the honesty rules below.
 
-Most "session memory" tools either save transcripts (too noisy) or hand-write summaries (decays in a week). context-bridge takes a different route: it generates a **structured handoff prompt** at session close that's designed to be pasted verbatim into the next session.
+## Installing it takes one command
 
-The prompt is short, asks the next session to summarize what it just read, and surfaces 1-3 open questions from `_hot.md`. The result is a warm resume instead of a cold start.
+```bash
+npx skills add aksheyw/context-bridge
+```
 
-What makes it actually work, though, is the **honesty enforcement**. `/cb-init` writes a marked section into your project's `CLAUDE.md`:
+One time per machine, and every project on it can use the skill. It lands in
+`~/.claude/skills/context-bridge/`, which is the folder Claude Code keeps its own settings in. Then,
+in a Claude Code session inside any project, type:
+
+```
+/cb-init
+```
+
+That scaffolds the wiki and appends a marked section to your `CLAUDE.md`, which is the per-project
+instructions file Claude Code always reads. It never overwrites what's already there and it's safe to
+re-run. Work normally, and at the end say **"save and sync"**.
+
+<details>
+<summary><b>🚀 What the five commands do, and what happens at save and sync</b></summary>
+
+<br>
+
+`/cb-init` is one of five *slash commands*, which are short typed shortcuts the skill registers so you
+don't have to describe the whole job in a sentence.
+
+| Command | What it does |
+|---|---|
+| `/cb-init` | Scans for collisions, scaffolds `.claude/wiki/`, appends the marked `CLAUDE.md` section. Idempotent. |
+| `/cb-save-sync` | The 11-step session-close protocol. Updates the wiki with your approval per item. |
+| `/cb-handoff` | Writes the handoff doc and prints the paste-and-resume prompt. |
+| `/cb-status` | The read-only version, for a mid-day "where was I" check. No files written. |
+| `/cb-ingest` | Files a non-obvious learning into the right place: a gotcha, a finding, or the log. |
+
+The wiki itself is a handful of small markdown files: `_hot.md` for what's live right now, `_log.md`
+for the session-by-session record, `_findings.md` for open bugs, plus `decisions/` and `gotchas/`.
+The next session reads the first three and is current in under 30 seconds.
+
+**Check it worked.** In a fresh session, `/cb-init` should autocomplete and all five `cb-*` commands
+should show up in the slash-command list. After it runs you should have a `.claude/wiki/` folder plus a
+marked section in your `CLAUDE.md`.
+
+Five-minute quickstart: [`docs/getting-started.md`](docs/getting-started.md). If `npx skills add`
+doesn't work on your runtime, there's a verified manual-clone fallback in
+[`docs/install-verification.md`](docs/install-verification.md), which also covers how to check the
+install actually took.
+
+</details>
+
+## The honesty rules are what stop the wiki rotting
+
+This is the part I'd point at if you only look at one thing. A notebook that accumulates
+confident-sounding wrong claims is worse than no notebook, because you stop trusting it and the whole
+system becomes dead weight. So `/cb-init` writes this into your project's `CLAUDE.md`:
 
 ```markdown
 ## Honesty (inherited from context-bridge)
@@ -51,45 +102,17 @@ verification via Read / Grep / Glob. If you don't have it, say so plainly.
 "95% confident" requires full end-to-end homework. Default to a verbal hedge.
 ```
 
-That section travels with the wiki. Every future session inherits the discipline. Without it, the wiki accumulates confident-sounding wrong claims and you stop trusting it, at which point the whole system is dead weight. With it, the wiki compounds value for months.
+Read, Grep and Glob are just the assistant's own tools for opening a file and searching the project,
+so the rule is telling it to go and look before it claims anything. That section travels with the
+wiki, and every future session inherits it.
 
-## Install
+<details>
+<summary><b>📄 What a handoff actually looks like</b></summary>
 
-```bash
-npx skills add aksheyw/context-bridge
-```
+<br>
 
-That puts the skill at `~/.claude/skills/context-bridge/`. One-time per machine: every project on this machine can now use it.
-
-If `npx skills add` doesn't work for your runtime, see the verified manual-clone fallback in [`docs/install-verification.md`](docs/install-verification.md).
-
-## Use it
-
-```bash
-cd ~/path/to/your/project
-```
-
-In a Claude Code session:
-
-```
-/cb-init
-```
-
-That scans for collisions, scaffolds `.claude/wiki/`, and appends a marked section to your `CLAUDE.md`. It never overwrites existing content, and it's idempotent, so re-running is safe.
-
-Then work normally. At session close, say **"save and sync"**: the skill runs the 11-step protocol, updates the wiki with your approval per item, and prints a paste-and-resume prompt for the next session.
-
-5-minute quickstart: [`docs/getting-started.md`](docs/getting-started.md).
-
-## Verify install worked
-
-In a fresh Claude Code session, `/cb-init` should autocomplete and all five `cb-*` commands should show in your slash-command catalog. After `/cb-init` runs, you should see a `.claude/wiki/` directory plus a marked section in your `CLAUDE.md`. Detailed walkthrough: [`docs/install-verification.md`](docs/install-verification.md).
-
-If none of that happens, see **Troubleshooting** below.
-
-## Example output
-
-Abbreviated `/cb-handoff` output at the end of a real session (full version at [`examples/ExampleApp/SESSION_HANDOFF_2026-05-25.md`](examples/ExampleApp/SESSION_HANDOFF_2026-05-25.md)):
+Abbreviated `/cb-handoff` output from the end of a session. Full version at
+[`examples/ExampleApp/SESSION_HANDOFF_2026-05-25.md`](examples/ExampleApp/SESSION_HANDOFF_2026-05-25.md).
 
 ```
 context-bridge /cb-handoff: ExampleApp @ 2026-05-25 evening
@@ -124,60 +147,124 @@ Velocity: speed + usefulness wins. Cut scope when a gate is at risk.
 ✂---- copy above this line ----✂
 ```
 
-The next session pastes that block, reads three small files, and answers the open questions before touching any code.
+The next session pastes that block, reads three small files, and answers the open questions before
+touching any code. Asking it to summarize back is deliberate: it surfaces a misread immediately,
+while it's still cheap to fix.
 
-`/cb-status` produces the read-only equivalent without writing a handoff doc, useful for a mid-day "where was I" check.
+</details>
 
-## See it work without installing
+<details>
+<summary><b>🧪 See it work without installing anything</b></summary>
 
-The [`examples/ExampleApp/`](examples/ExampleApp/) directory ships a complete worked example: a fictional todo CLI with 3 session snapshots, a real decision capture, a bug-finding lifecycle (`OPEN → RESOLVED → promoted to gotcha`), and the handoff doc that session 3 starts from.
+<br>
+
+[`examples/ExampleApp/`](examples/ExampleApp/) is a complete worked example: a fictional todo CLI with
+3 session snapshots, a real decision capture, a bug going through its whole lifecycle
+(`OPEN → RESOLVED → promoted to gotcha`), and the handoff doc that session 3 starts from.
 
 ```bash
 git clone https://github.com/aksheyw/context-bridge.git
 cd context-bridge
 
-# See how the wiki grew over 3 sessions
+# see how the wiki grew between two sessions
 diff -ru examples/ExampleApp/snapshots/session-1/.claude/wiki \
          examples/ExampleApp/snapshots/session-2/.claude/wiki
 
-# Read the actual handoff that warm-started session 3
+# read the actual handoff that warm-started session 3
 cat examples/ExampleApp/SESSION_HANDOFF_2026-05-25.md
 ```
 
-All the content is fictional (ExampleApp, ExampleService, ExampleUser aren't real), so you can evaluate the workflow without installing.
+ExampleApp, ExampleService and ExampleUser aren't real, so you can judge the workflow without
+installing anything.
 
-## Troubleshooting
+</details>
 
-- **`/cb-init` complains about collisions.** Another tool registered a `/cb-*` command. The command lists the collision and stops, so rename the other command or accept the warning to proceed.
-- **`_hot.md` keeps growing past 50 lines.** That's the signal to archive older content to `_log.md`. `_hot.md` is "now", not "everything".
-- **The pre-commit hook blocks a commit you know is clean.** Either tighten the failing pattern, or `git commit --no-verify` for that single commit. Don't disable the hook globally.
+## It's not for weekend scripts
 
-Install issues (autocomplete, templates path): [`docs/install-verification.md`](docs/install-verification.md). Full FAQ + edge cases: [`docs/faq.md`](docs/faq.md). Compat matrix (OS / tool / git host): [`docs/compatibility.md`](docs/compatibility.md).
+Skip it on single-session scripts and throwaway prototypes, where there's no next session to warm up.
+Skip it if your team already runs Confluence plus architecture decision records, because you have most
+of this already. And if Cursor or Aider or Codex is your main tool rather than Claude Code, the convention still
+ports, but see [`docs/adapting-to-other-tools.md`](docs/adapting-to-other-tools.md) rather than
+installing this.
 
-## Honest scope: who this is NOT for
+It also won't fix a conversation that's got too long mid-session. That's a different job, and
+`/strategic-compact` is the skill for it.
 
-- ❌ Single-session weekend scripts
-- ❌ Throwaway prototypes
-- ❌ Teams already using Confluence + ADRs (coexists but adds little)
-- ❌ Workflows where Claude Code is secondary (Cursor / Aider / Codex, see [`docs/adapting-to-other-tools.md`](docs/adapting-to-other-tools.md))
-- ❌ Mid-session bloat: that's `/strategic-compact`, not this
+More on all of that in [`docs/when-not-to-use.md`](docs/when-not-to-use.md) and
+[`docs/what-this-is-not.md`](docs/what-this-is-not.md), and
+[`docs/vs-other-skills.md`](docs/vs-other-skills.md) if you want the comparison against neighbouring
+tools.
 
-Exit ramps + when to skip: [`docs/when-not-to-use.md`](docs/when-not-to-use.md). Full non-goals: [`docs/what-this-is-not.md`](docs/what-this-is-not.md). Comparison vs. neighbouring tools: [`docs/vs-other-skills.md`](docs/vs-other-skills.md).
+<details>
+<summary><b>📦 What's in this repo</b></summary>
 
-## Credits
+<br>
+
+| Path | Purpose | Lines |
+|------|---------|-------|
+| `skill/SKILL.md` | The skill body: drop into `~/.claude/skills/context-bridge/` | 169 |
+| `skill/commands/` | 5 slash commands: `cb-init`, `cb-status`, `cb-ingest`, `cb-save-sync`, `cb-handoff` | 606 |
+| `skill/templates/` | 7 scrubbed templates: `_hot`, `_log`, `_findings`, `_schema`, `decision`, `gotcha`, `CLAUDE.md.snippet` | 293 |
+| `skill/references/` | 8 deep references loaded on demand: protocol canon, handoff template, wiki structure, honesty rules, findings register, secret-scan guidance, migration playbook, Karpathy schema delta | 1,176 |
+| `.githooks/pre-commit` | Opt-in secret scan, plus a `.cb-scrub-list` proper-noun scan; written for bash 3.2 so it runs anywhere | 163 |
+| `.github/workflows/pii-scrub-check.yml` | CI mirror of the hook + SKILL.md 200-line budget check | 132 |
+| `examples/ExampleApp/` | Fictional todo CLI with 3 session snapshots + full finding-lifecycle demo | ~1,100 |
+| `docs/` | 11 spillover docs: why, getting-started, install-verification, what-this-is-not, when-not-to-use, adapting-to-other-tools, vs-other-skills, compatibility, faq, success-criteria, obsidian | ~1,150 |
+| `LICENSE` | MIT | n/a |
+
+The `pre-commit` row is a check that runs on your own machine before a commit is recorded, so you
+can't commit a password or an API key by accident. It only flags a string random-looking enough to be
+a real key, so ordinary words don't trip it. Bash 3.2 is the old version of bash that macOS still
+ships, which is why the hook is written against it. The `pii-scrub-check.yml` row is that same check
+run automatically on GitHub after you push, so nothing slips through if you skip the local one. PII
+means personally identifiable information: names, and anything else that identifies a person.
+
+</details>
+
+<details>
+<summary><b>🔧 Troubleshooting</b></summary>
+
+<br>
+
+- **`/cb-init` complains about collisions.** Another tool registered a `/cb-*` command. The command
+  lists the collision and stops, so rename the other command or accept the warning to proceed.
+- **`_hot.md` keeps growing past 50 lines.** That's the signal to archive older content into
+  `_log.md`. `_hot.md` is "now", not "everything".
+- **The pre-commit hook blocks a commit you know is clean.** Either tighten the failing pattern, or
+  use `git commit --no-verify` for that one commit, which tells git to skip the check just this once.
+  Don't disable the hook globally.
+
+Install issues (autocomplete, templates path):
+[`docs/install-verification.md`](docs/install-verification.md). Full FAQ and edge cases:
+[`docs/faq.md`](docs/faq.md). Compatibility matrix across OS, tool and git host:
+[`docs/compatibility.md`](docs/compatibility.md).
+
+</details>
+
+<details>
+<summary><b>🙏 Credits: Karpathy, Jesse Vincent, Anthropic, Kent Beck. Plus licence and contributing</b></summary>
+
+<br>
 
 context-bridge stands on shoulders. Full register: [`CREDITS.md`](CREDITS.md).
 
 - **LLM Wiki pattern:** Andrej Karpathy ([gist](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)), the wiki-as-compounding-knowledge concept
 - **Superpowers ecosystem:** Jesse Vincent ([@obra](https://github.com/obra), [sponsor](https://github.com/sponsors/obra)), workflow patterns + the "skill that explains how to use skills" idea
 - **Claude Code + Skills format:** Anthropic
-- **TDD discipline:** Kent Beck
-- Original additions by Akshey Walia: the 11-step save+sync protocol, `_hot.md`/`_findings.md`/`decisions/`/`gotchas/` wiki extensions, the handoff prompt template, the honesty rules
+- **TDD discipline:** Kent Beck. TDD is test-driven development, where you write the test before the code it's meant to check.
+- **Original additions by Akshey Walia:** the 11-step save and sync protocol, the `_hot.md` / `_findings.md` / `decisions/` / `gotchas/` wiki extensions, the handoff prompt template, and the honesty rules.
 
-## License + security
+MIT ([`LICENSE`](LICENSE)). Vulnerability disclosure via GitHub Security Advisories on this repo
+([`SECURITY.md`](SECURITY.md)). Code of Conduct: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
+(Contributor Covenant 2.1).
 
-MIT ([`LICENSE`](LICENSE)). Vulnerability disclosure via GitHub Security Advisories on this repo ([`SECURITY.md`](SECURITY.md)). Code of Conduct: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) (Contributor Covenant 2.1).
+Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md) has the flow and the 8 gates every pull request
+must pass. `scripts/verify.sh` runs all 8 locally with one command.
 
-## Contributing
+</details>
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the contribution flow + the 8 gates every PR must pass. Local gate runner: `scripts/verify.sh` runs all 8 with a single command.
+---
+
+Built by [Akshey Walia](https://github.com/aksheyw). I built this for my own projects first and it's
+been running on them for months, so if it doesn't survive contact with the way you work, open an issue
+and tell me where it broke.
