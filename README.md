@@ -14,7 +14,7 @@ Claude Code is Anthropic's AI assistant for writing software, and it starts ever
 knowing nothing about the last one. This skill, a markdown file of instructions it loads, gives each
 project a small wiki, then writes a paste-and-resume note when you finish, so the next one starts warm.
 
-I've been running it on my own work since April 2026. It's now the convention in 16 of my projects,
+I've been running it on my own work since December 2025. It's now the convention in 16 of my projects,
 the biggest of those wikis at 358 pages. It's for solo work that runs across many sessions.
 
 <img src="docs/assets/cold-start-vs-warm-start.svg" width="100%"
