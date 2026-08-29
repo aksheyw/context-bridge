@@ -215,9 +215,9 @@ tools.
 The `pre-commit` row is a check that runs on your own machine before a commit is recorded, so you
 can't commit a password or an API key by accident. It only flags a string random-looking enough to be
 a real key, so ordinary words don't trip it. Bash 3.2 is the old version of bash that macOS still
-ships, which is why the hook is written against it. The `pii-scrub-check.yml` row is that same check
-run automatically on GitHub after you push, so nothing slips through if you skip the local one. PII
-means personally identifiable information: names, and anything else that identifies a person.
+ships, which is why the hook is written against it. The `pii-scrub-check.yml` row is a GitHub
+Actions workflow, which is a script GitHub runs for you on its own machines. PII, in its name, means
+personally identifiable information: names, and anything else that identifies a person.
 
 </details>
 
