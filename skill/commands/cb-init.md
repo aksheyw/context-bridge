@@ -34,13 +34,13 @@ c. **CLAUDE.md paths.** List every `.claude/wiki/` in the project's CLAUDE.md. E
 
 ### Doing the move (first action of Step 3, only after the final yes)
 
-1. Check again that `wiki/` does not exist. If it exists now, stop. Change nothing and report it.
+1. Check again that `wiki/` does not exist, and list `.claude/wiki/` again. If `wiki/` exists now, or the file list differs from the one in the approved plan (a note was added, removed or renamed meanwhile), stop. Change nothing, show the difference, and offer a fresh plan.
 2. Add the ignore lines from (a) to the project's root `.gitignore`.
 3. Move the folder. In a git repo where `git ls-files -- .claude/wiki` lists any file, run `git mv .claude/wiki wiki`, so tracked files stay tracked as renames. Otherwise run `mv .claude/wiki wiki`.
 4. Apply the changes from (b) and (c).
 5. Verify. If any check fails, stop and report it:
    - `wiki/` holds the same page count the old folder had.
-   - There is no `wiki/wiki/` folder.
+   - There is no `wiki/wiki/` folder. If there is one, another session created `wiki/` during the move: do not write anything more, and tell the user to move `wiki/wiki/` back to `.claude/wiki/` before anything else.
    - Every file that was ignored is still ignored at its new path (`git check-ignore`).
    - Every file that was tracked is still tracked at its new path (`git ls-files`).
 6. Show `git status --untracked-files=all`.
