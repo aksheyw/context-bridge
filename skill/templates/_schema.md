@@ -29,7 +29,7 @@ If you adopt additional optional fields, list them here so the project lint can 
 
 ---
 
-## Files at root of `.claude/wiki/`
+## Files at root of `wiki/`
 
 | File | Purpose | Lifecycle |
 |---|---|---|

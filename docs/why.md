@@ -30,7 +30,7 @@ Andrej Karpathy's [LLM Wiki gist](https://gist.github.com/karpathy/442a6bf555914
 
 That's the philosophical core. context-bridge takes Karpathy's pattern and wires it into the Claude Code session lifecycle:
 
-- A small wiki per project (`.claude/wiki/`).
+- A small wiki per project (`wiki/`).
 - Slash commands to read it (`/cb-status`), capture into it (`/cb-ingest`), update it (`/cb-save-sync`), and produce a portable handoff prompt (`/cb-handoff`).
 - Honesty rules in the project's `CLAUDE.md` so the discipline travels with the wiki.
 

@@ -16,7 +16,7 @@ Append-only. Newest entries at the top. One section per session.
 **Focus:** context-bridge scaffold via `/cb-init`.
 
 **Done:**
-- Bootstrapped `.claude/wiki/` (`_hot`, `_log`, `_findings`, `_schema`).
+- Bootstrapped `wiki/` (`_hot`, `_log`, `_findings`, `_schema`).
 - Appended context-bridge marked section to `CLAUDE.md`.
 
 **Decisions:**

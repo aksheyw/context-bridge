@@ -16,6 +16,16 @@ Steps are numbered 0-10 (11 steps total). N is the step's number; the denominato
 
 ---
 
+## Where the wiki lives
+
+The wiki lives in `wiki/` at the project root. Older versions of context-bridge put it in `.claude/wiki/`. Check both folders before you write anything. A page is any `.md` file. Only `/cb-init` ever moves a wiki. This command never does.
+
+- **Only `wiki/` exists:** use it.
+- **Both exist, and `.claude/wiki/` holds no page:** use `wiki/`. Mention the empty old folder. Do not touch it.
+- **Both exist, and `.claude/wiki/` holds any page:** stop. Report both folders and the page count of each. Write nothing. The user must first choose which one to keep.
+- **Only `.claude/wiki/` exists:** stop before writing anything. Say: "Your wiki is in the old place, `.claude/wiki/`. Run `/cb-init` to see a plan for moving it to `wiki/`. Then run this command again."
+- **Neither exists:** there is no wiki. Say so and suggest `/cb-init`. Skip steps 6, 7 and 8 with `⊘ no wiki`.
+
 ## Step 0 — Secret + PII scan (BLOCK on hit)
 
 1. Identify files touched this session via `git status --porcelain` and any uncommitted changes.
@@ -80,7 +90,7 @@ Always run. Always gated on user confirmation of the proposed content.
 ### `_hot.md` update
 
 1. Read current `_hot.md`.
-2. Increment `session: N` in frontmatter.
+2. If the frontmatter has a `session: N` field, increment it. If it has none, do not add one.
 3. Update `updated: YYYY-MM-DD`.
 4. Rewrite "Current phase" + "Top tasks for next session" + "Open blockers" + "Risks" sections from this session's state.
 5. Cap total length at ~50 lines. Archive overflow to `_log.md`.
@@ -88,7 +98,9 @@ Always run. Always gated on user confirmation of the proposed content.
 
 ### `_log.md` append
 
-1. Prepend (newest-at-top) a new session block:
+Add the entry in the file's existing order and format. Put it at the top if the file is newest-first, and at the bottom otherwise. If the file uses its own format (for example, a table), write the entry in that format. Never convert the file.
+
+1. Add a new session entry. For a new log, or one that already uses session sections, use this block:
 
 ```markdown
 ## Session <N> — YYYY-MM-DD — <short title>

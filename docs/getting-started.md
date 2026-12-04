@@ -33,17 +33,17 @@ Then in your Claude Code session:
 
 What happens:
 
-1. **Pre-flight scan.** Checks for collisions with other `/cb-*` commands, any existing `.claude/wiki/`, an existing `CLAUDE.md` marker. Prints a summary block.
+1. **Pre-flight scan.** Checks for collisions with other `/cb-*` commands, any existing `wiki/`, an existing `CLAUDE.md` marker. Prints a summary block.
 2. **User confirmation.** It will NOT touch your project until you say yes.
-3. **Scaffold.** Creates `.claude/wiki/` with `_hot.md`, `_log.md`, `_findings.md`, `_schema.md`.
+3. **Scaffold.** Creates `wiki/` with `_hot.md`, `_log.md`, `_findings.md`, `_schema.md`.
 4. **CLAUDE.md append.** Adds a marked section between `<!-- context-bridge:begin -->` and `<!-- context-bridge:end -->`. Never overwrites your existing content. Re-running is a no-op for the marked section.
 5. **5-line tour.** Tells you where to go next.
 
-If your project already has a `.claude/wiki/` (e.g. from a prior [Karpathy LLMwiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)-style setup), `/cb-init` will detect it and offer three options: **migrate**, **adopt as-is**, or **refuse**. Nothing is touched until you choose.
+If your project already has a `wiki/` (e.g. from a prior [Karpathy LLMwiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)-style setup), `/cb-init` will detect it and offer three options: **migrate**, **adopt as-is**, or **refuse**. Nothing is touched until you choose.
 
 ## First edit
 
-Open `.claude/wiki/_hot.md`. Replace the placeholders with your project's reality:
+Open `wiki/_hot.md`. Replace the placeholders with your project's reality:
 
 - **Current phase** — one paragraph: what you're building, what stage.
 - **Top tasks for next session** — 1-5 numbered items.
@@ -96,14 +96,13 @@ Paste the handoff prompt into a fresh Claude Code session. Claude reads 3 small 
 ```
 <your-project>/
 ├── CLAUDE.md                        # ← has the marked context-bridge section appended
-├── .claude/
-│   └── wiki/
-│       ├── _hot.md                  # current focus + blockers + risks
-│       ├── _log.md                  # append-only session log
-│       ├── _findings.md             # open issues, severity-ordered
-│       ├── _schema.md               # the schema for THIS project
-│       ├── decisions/               # created lazily, one file per decision
-│       └── gotchas/                 # created lazily, promoted from resolved findings
+├── wiki/
+│   ├── _hot.md                      # current focus + blockers + risks
+│   ├── _log.md                      # append-only session log
+│   ├── _findings.md                 # open issues, severity-ordered
+│   ├── _schema.md                   # the schema for THIS project
+│   ├── decisions/                   # created lazily, one file per decision
+│   └── gotchas/                     # created lazily, promoted from resolved findings
 └── SESSION_HANDOFF_<date>.md        # written by /cb-handoff at session close
 ```
 

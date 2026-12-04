@@ -251,9 +251,13 @@ gate_8_wiki_lint() {
     fail "Gate 8: python3 not available"
     return
   fi
-  local wiki="examples/ExampleApp/.claude/wiki"
+  local wiki="examples/ExampleApp/wiki"
   if [ ! -d "$wiki" ]; then
-    pass "no example wiki to lint (skipped)"
+    if [ -d "examples/ExampleApp/.claude/wiki" ]; then
+      fail "Gate 8: $wiki is missing; the fixture is still in the old place, examples/ExampleApp/.claude/wiki. Move it to $wiki."
+    else
+      fail "Gate 8: $wiki is missing"
+    fi
     return
   fi
   local out
@@ -263,6 +267,33 @@ gate_8_wiki_lint() {
   else
     echo "$out" | sed 's/^/    /'
     fail "Gate 8: wiki lint reported errors"
+  fi
+  # A finding inside an HTML comment (the template's hidden example "## F1") must not
+  # count. One real "## F1" next to it must lint clean, not as a duplicate.
+  local tmp
+  tmp="$(mktemp -d)"
+  printf -- '---\ntitle: Findings\nupdated: 2026-01-01\n---\n\n<!--\n## F1 - example\n-->\n\n## F1 - real finding\n' > "$tmp/_findings.md"
+  if out="$(python3 scripts/wiki-lint.py "$tmp" --no-stale 2>&1)"; then
+    pass "hidden example finding in an HTML comment is ignored"
+  else
+    echo "$out" | sed 's/^/    /'
+    fail "Gate 8: a finding inside an HTML comment was counted"
+  fi
+  rm -rf "$tmp"
+  # Fences are stripped before comments: a fenced "<!--" must not hide a later broken link.
+  out="$(python3 scripts/wiki-lint.py scripts/lint-fixtures/fence-comment --no-stale 2>&1)"
+  if printf '%s' "$out" | grep -q 'missing-page'; then
+    pass "a fenced '<!--' does not hide a later broken link"
+  else
+    echo "$out" | sed 's/^/    /'
+    fail "Gate 8: a broken link after a fenced '<!--' was hidden"
+  fi
+  # A "## F1" inside a tilde fence is code, not a finding.
+  if out="$(python3 scripts/wiki-lint.py scripts/lint-fixtures/tilde-finding --no-stale 2>&1)"; then
+    pass "a finding inside a tilde fence is ignored"
+  else
+    echo "$out" | sed 's/^/    /'
+    fail "Gate 8: a finding inside a tilde fence was counted"
   fi
 }
 

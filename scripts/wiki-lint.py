@@ -2,7 +2,7 @@
 """
 context-bridge — wiki lint (the v0.2 lint specced in skill/references/wiki-structure.md).
 
-Flag-only. Reports issues; never edits. Lints a `.claude/wiki/` tree against the
+Flag-only. Reports issues; never edits. Lints a `wiki/` tree against the
 context-bridge conventions:
 
   ERRORS  (exit 1) — unambiguous breakage:
@@ -18,8 +18,16 @@ context-bridge conventions:
 Usage:
     wiki-lint.py [WIKI_DIR] [--no-stale] [--stale-days N]
 
-WIKI_DIR defaults to `.claude/wiki` under the current directory.
-Exit: 0 = no errors (warnings allowed), 1 = errors found, 2 = usage/IO error.
+WIKI_DIR defaults to `wiki` under the current directory. That is where the wiki
+lives, at the project root. Older versions kept it in `.claude/wiki`. If `wiki` is
+not a folder and `.claude/wiki` is, the script prints one line saying the wiki is in
+its old place (or that a file named `wiki` blocks the move), then lints the old
+folder in place. If both are folders and `.claude/wiki` holds pages, it prints
+both page counts and exits 1: pass one path to choose. It never moves anything.
+Finding IDs and [[links]] are read from visible text only: fenced code (backticks
+or tildes) is removed first, then HTML comments, then inline code.
+Exit: 0 = no errors (warnings allowed), 1 = errors found or both wiki folders
+hold pages, 2 = usage/IO error.
 
 Stdlib only — no PyYAML — so adopters can run it with a bare python3.
 """
@@ -33,19 +41,56 @@ import sys
 from pathlib import Path
 
 STALE_DAYS = 30
+DEFAULT_WIKI_DIR = "wiki"
+OLD_WIKI_DIR = ".claude/wiki"  # where the wiki lived before it moved to the project root
 ROOT_PREFIX = "_"  # files like _hot.md / _log.md / _findings.md / _schema.md
 
-FENCE_RE = re.compile(r"```.*?```", re.DOTALL)
+FENCE_OPEN_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+FENCE_CLOSE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*$")
 INLINE_CODE_RE = re.compile(r"`[^`]*`")
+HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
+MAX_GAPS_SHOWN = 20
 WIKILINK_RE = re.compile(r"\[\[([^\]]+)\]\]")
 FINDING_ID_RE = re.compile(r"^##\s+F(\d+)\b", re.MULTILINE)
 
 
 # --- small helpers -----------------------------------------------------------
 
-def strip_code(text: str) -> str:
-    """Remove fenced blocks + inline code so documented [[examples]] don't count."""
-    return INLINE_CODE_RE.sub("", FENCE_RE.sub("", text))
+def strip_fences(text: str) -> str:
+    """Blank out fenced code blocks, line by line.
+
+    A fence is 3 or more backticks or tildes. It closes only on a line holding a
+    fence of the same character that is at least as long. An unclosed fence runs
+    to the end of the page, as in CommonMark.
+    """
+    kept: list[str] = []
+    fence: tuple[str, int] | None = None
+    for line in text.split("\n"):
+        if fence is None:
+            opened = FENCE_OPEN_RE.match(line)
+            if opened:
+                marker = opened.group(1)
+                fence = (marker[0], len(marker))
+                kept.append("")
+            else:
+                kept.append(line)
+            continue
+        closed = FENCE_CLOSE_RE.match(line)
+        if closed and closed.group(1)[0] == fence[0] and len(closed.group(1)) >= fence[1]:
+            fence = None
+        kept.append("")
+    return "\n".join(kept)
+
+
+def visible_text(text: str) -> str:
+    """The text a reader sees: no fenced code, no HTML comments, no inline code.
+
+    Fences go first, so a literal `<!--` inside a code block cannot hide text
+    after the block. Hidden or documented examples (a template's commented-out
+    `## F1`, a [[link]] in a code block) must not count as real findings or links.
+    """
+    text = HTML_COMMENT_RE.sub("", strip_fences(text))
+    return INLINE_CODE_RE.sub("", text)
 
 
 def parse_frontmatter(text: str) -> dict[str, str] | None:
@@ -93,7 +138,7 @@ def check_frontmatter(page: Path, fm: dict[str, str] | None) -> list[str]:
 
 def check_broken_links(page: Path, body: str, stems: set[str]) -> list[str]:
     errors = []
-    for raw in WIKILINK_RE.findall(strip_code(body)):
+    for raw in WIKILINK_RE.findall(visible_text(body)):
         target = link_target(raw)
         if target and target not in stems:
             errors.append(f"{page.name}: broken [[link]] → [[{target}]] (no such page)")
@@ -105,7 +150,8 @@ def check_finding_ids(wiki_dir: Path) -> tuple[list[str], list[str]]:
     findings = wiki_dir / "_findings.md"
     if not findings.exists():
         return [], []
-    ids = [int(n) for n in FINDING_ID_RE.findall(findings.read_text(encoding="utf-8"))]
+    visible = visible_text(findings.read_text(encoding="utf-8"))
+    ids = [int(n) for n in FINDING_ID_RE.findall(visible)]
     if not ids:
         return [], []
     errors, warnings = [], []
@@ -118,15 +164,27 @@ def check_finding_ids(wiki_dir: Path) -> tuple[list[str], list[str]]:
             errors.append(f"_findings.md: finding ID F{fid} is out of order (after F{prev})")
         seen.add(fid)
         prev = fid
-    ordered = sorted(seen)
-    expected = set(range(ordered[0], ordered[-1] + 1))
-    missing = sorted(expected - seen)
-    if missing:
-        warnings.append(
-            "_findings.md: gap in finding-ID sequence — missing "
-            + ", ".join(f"F{m}" for m in missing)
-        )
+    gaps = finding_gaps(sorted(seen))
+    if gaps:
+        warnings.append("_findings.md: gap in finding-ID sequence, missing " + ", ".join(gaps))
     return errors, warnings
+
+
+def finding_gaps(ordered: list[int]) -> list[str]:
+    """Gaps between adjacent sorted IDs, as `F5` or `F5-F9`. At most MAX_GAPS_SHOWN entries.
+
+    Never builds the full ID range, so a typo like F1000000000 stays cheap.
+    """
+    gaps: list[str] = []
+    for low, high in zip(ordered, ordered[1:]):
+        if high - low < 2:
+            continue
+        if len(gaps) == MAX_GAPS_SHOWN:
+            gaps.append("and more")
+            break
+        first, last = low + 1, high - 1
+        gaps.append(f"F{first}" if first == last else f"F{first}-F{last}")
+    return gaps
 
 
 def check_stale(page: Path, fm: dict[str, str], today: dt.date, stale_days: int) -> list[str]:
@@ -183,17 +241,52 @@ def lint(wiki_dir: Path, *, check_staleness: bool, stale_days: int, today: dt.da
     return errors, warnings
 
 
+def count_pages(folder: Path) -> int:
+    return sum(1 for p in folder.rglob("*.md") if p.is_file())
+
+
+def resolve_wiki_dir(given: str | None) -> Path | None:
+    """Pick the folder to lint. Read-only: this never moves or writes anything.
+
+    An explicit path always wins. Otherwise use `wiki`. If `wiki` is not a folder
+    and `.claude/wiki` is, lint the old folder in place and say why. If both are
+    folders and the old one holds pages, return None: the user must pick one.
+    """
+    if given is not None:
+        return Path(given)
+    default, old = Path(DEFAULT_WIKI_DIR), Path(OLD_WIKI_DIR)
+    if default.is_dir():
+        if old.is_dir() and count_pages(old) > 0:
+            print(f"wiki-lint: both {DEFAULT_WIKI_DIR} ({count_pages(default)} pages) and "
+                  f"{OLD_WIKI_DIR} ({count_pages(old)} pages) exist. Pass one path to choose "
+                  f"which to lint, for example: wiki-lint.py {DEFAULT_WIKI_DIR}")
+            return None
+        return default
+    if not old.is_dir():
+        return default
+    if default.exists():
+        print(f"wiki-lint: {DEFAULT_WIKI_DIR} exists but is not a folder, so the wiki in "
+              f"{OLD_WIKI_DIR} cannot be moved there. Linting {OLD_WIKI_DIR} in place.")
+    else:
+        print(f"wiki-lint: the wiki is in its old place ({OLD_WIKI_DIR}). "
+              f"Run /cb-init to see a plan for moving it to {DEFAULT_WIKI_DIR}. "
+              f"Linting {OLD_WIKI_DIR} in place.")
+    return old
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Lint a context-bridge .claude/wiki/ tree.")
-    parser.add_argument("wiki_dir", nargs="?", default=".claude/wiki",
-                        help="path to the wiki directory (default: .claude/wiki)")
+    parser = argparse.ArgumentParser(description="Lint a context-bridge wiki/ tree.")
+    parser.add_argument("wiki_dir", nargs="?", default=None,
+                        help=f"path to the wiki directory (default: {DEFAULT_WIKI_DIR})")
     parser.add_argument("--no-stale", action="store_true",
                         help="skip the stale-date check (use when linting a frozen fixture)")
     parser.add_argument("--stale-days", type=int, default=STALE_DAYS,
                         help=f"days before a root file is stale (default: {STALE_DAYS})")
     args = parser.parse_args()
 
-    wiki_dir = Path(args.wiki_dir)
+    wiki_dir = resolve_wiki_dir(args.wiki_dir)
+    if wiki_dir is None:
+        return 1
     if not wiki_dir.is_dir():
         sys.stderr.write(f"wiki-lint: not a directory: {wiki_dir}\n")
         return 2

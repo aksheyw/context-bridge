@@ -18,7 +18,7 @@ Append-only. Newest entries at the top. One section per session.
 **Done:**
 - Defined v1 scope: single-list todo CLI; add / list / done / delete; no due-dates / tags / multi-list.
 - Decided storage: SQLite single file at `~/.exampleapp/todos.db`. Rejected: JSON file, plaintext lines.
-- Bootstrapped `.claude/wiki/` via `/cb-init`.
+- Bootstrapped `wiki/` via `/cb-init`.
 - Wrote first decision page: `decisions/d-2026-05-23-storage-sqlite-vs-json.md`.
 
 **Decisions:**

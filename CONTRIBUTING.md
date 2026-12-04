@@ -68,10 +68,10 @@ python3 -c "import yaml; yaml.safe_load(open('.github/workflows/pii-scrub-check.
 
 ### 8. Wiki lint (example fixture)
 
-The shipped `examples/ExampleApp/.claude/wiki/` must stay valid against the conventions in [`skill/references/wiki-structure.md`](skill/references/wiki-structure.md): required frontmatter (`title:` + ISO `updated:`), no broken `[[wiki-links]]`, monotonic finding IDs.
+The shipped `examples/ExampleApp/wiki/` must stay valid against the conventions in [`skill/references/wiki-structure.md`](skill/references/wiki-structure.md): required frontmatter (`title:` + ISO `updated:`), no broken `[[wiki-links]]`, monotonic finding IDs.
 
 ```bash
-python3 scripts/wiki-lint.py examples/ExampleApp/.claude/wiki --no-stale
+python3 scripts/wiki-lint.py examples/ExampleApp/wiki --no-stale
 ```
 
 Flag-only — it reports, never edits. CI runs it with `--no-stale` (the frozen fixture's dates age past 30 days by design). shellcheck is a CI-only gate (gate 9) — most macOS dev machines lack it.

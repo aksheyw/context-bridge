@@ -8,13 +8,23 @@ You are running the context-bridge `/cb-handoff` command. Produce the paste-and-
 
 This command is normally invoked by `/cb-save-sync` step 10. It can also run standalone — useful for handing off mid-week without doing the full save+sync.
 
+## Where the wiki lives
+
+The wiki lives in `wiki/` at the project root. Older versions of context-bridge put it in `.claude/wiki/`. Check both folders before you write anything. A page is any `.md` file. Only `/cb-init` ever moves a wiki. This command never does.
+
+- **Only `wiki/` exists:** use it.
+- **Both exist, and `.claude/wiki/` holds no page:** use `wiki/`. Mention the empty old folder. Do not touch it.
+- **Both exist, and `.claude/wiki/` holds any page:** stop. Report both folders and the page count of each. Write nothing. The user must first choose which one to keep.
+- **Only `.claude/wiki/` exists:** stop before writing anything. Say: "Your wiki is in the old place, `.claude/wiki/`. Run `/cb-init` to see a plan for moving it to `wiki/`. Then run this command again."
+- **Neither exists:** carry on. The handoff will be thin, and that is honest.
+
 ## Step 1 — Read project state
 
 Read in order. None are strictly required, but the prompt is thin without them.
 
-1. `.claude/wiki/_hot.md`
-2. `.claude/wiki/_log.md` (most recent session section only)
-3. `.claude/wiki/_findings.md` (open items only, severity-ordered)
+1. `wiki/_hot.md`
+2. `wiki/_log.md` (most recent session section only)
+3. `wiki/_findings.md` (open items only, severity-ordered)
 4. The current branch + most-recent commit (`git rev-parse --abbrev-ref HEAD`, `git log -1 --format='%h %s'`).
 5. The most recent prior `SESSION_HANDOFF_*.md` at repo root (if any) — for continuity, not for content copy-paste.
 
@@ -26,9 +36,9 @@ Generate this exact shape (substituting brackets):
 I'm continuing the <project-name> work. Last session closed <YYYY-MM-DD>.
 
 Read these in order, fast:
-1. .claude/wiki/_hot.md
-2. .claude/wiki/_log.md (most recent session entry only)
-3. .claude/wiki/_findings.md
+1. wiki/_hot.md
+2. wiki/_log.md (most recent session entry only)
+3. wiki/_findings.md
 4. SESSION_HANDOFF_<YYYY-MM-DD>.md (this file — full handoff context)
 
 Then summarize back to me in 5 bullets:
@@ -102,7 +112,7 @@ should produce. Pulled from _log.md latest entry + _hot.md current phase.>
 |---|---|---|---|---|
 | F<id> | <title> | <severity> | <phase> | <status> |
 
-Full detail: `.claude/wiki/_findings.md`
+Full detail: `wiki/_findings.md`
 
 ---
 
@@ -119,7 +129,7 @@ Full detail: `.claude/wiki/_findings.md`
 - Remote: <result of `git remote get-url origin`, or "no remote">
 
 ### Wiki
-- `_hot.md`, `_log.md`, `_findings.md`, `_schema.md` at `.claude/wiki/`
+- `_hot.md`, `_log.md`, `_findings.md`, `_schema.md` at `wiki/`
 
 ### Prior handoffs
 <list the 3 most recent SESSION_HANDOFF_*.md files at repo root>

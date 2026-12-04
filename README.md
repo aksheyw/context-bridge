@@ -64,7 +64,7 @@ don't have to describe the whole job in a sentence.
 
 | Command | What it does |
 |---|---|
-| `/cb-init` | Scans for collisions, scaffolds `.claude/wiki/`, appends the marked `CLAUDE.md` section. Idempotent. |
+| `/cb-init` | Scans for collisions, scaffolds `wiki/`, appends the marked `CLAUDE.md` section. Idempotent. |
 | `/cb-save-sync` | The 11-step session-close protocol. Updates the wiki with your approval per item. |
 | `/cb-handoff` | Writes the handoff doc and prints the paste-and-resume prompt. |
 | `/cb-status` | The read-only version, for a mid-day "where was I" check. No files written. |
@@ -75,7 +75,7 @@ for the session-by-session record, `_findings.md` for open bugs, plus `decisions
 The next session reads the first three and is current in under 30 seconds.
 
 **Check it worked.** In a fresh session, `/cb-init` should autocomplete and all five `cb-*` commands
-should show up in the slash-command list. After it runs you should have a `.claude/wiki/` folder plus a
+should show up in the slash-command list. After it runs you should have a `wiki/` folder plus a
 marked section in your `CLAUDE.md`.
 
 Five-minute quickstart: [`docs/getting-started.md`](docs/getting-started.md). If `npx skills add`
@@ -124,9 +124,9 @@ Wrote: SESSION_HANDOFF_2026-05-25.md (113 lines)
 I'm continuing the ExampleApp work. Last session closed 2026-05-25.
 
 Read these in order, fast:
-1. .claude/wiki/_hot.md
-2. .claude/wiki/_log.md (most recent session entry only)
-3. .claude/wiki/_findings.md
+1. wiki/_hot.md
+2. wiki/_log.md (most recent session entry only)
+3. wiki/_findings.md
 4. SESSION_HANDOFF_2026-05-25.md (full handoff)
 
 Then summarize back to me in 5 bullets:
@@ -167,8 +167,8 @@ git clone https://github.com/aksheyw/context-bridge.git
 cd context-bridge
 
 # see how the wiki grew between two sessions
-diff -ru examples/ExampleApp/snapshots/session-1/.claude/wiki \
-         examples/ExampleApp/snapshots/session-2/.claude/wiki
+diff -ru examples/ExampleApp/snapshots/session-1/wiki \
+         examples/ExampleApp/snapshots/session-2/wiki
 
 # read the actual handoff that warm-started session 3
 cat examples/ExampleApp/SESSION_HANDOFF_2026-05-25.md

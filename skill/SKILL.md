@@ -1,15 +1,15 @@
 ---
 name: context-bridge
-description: Use when starting, continuing, or closing a Claude Code session on a multi-session project. Scaffolds a small per-project wiki (.claude/wiki/) and runs an 11-step save+sync that produces a paste-and-resume handoff prompt. Solves cross-session amnesia. Does NOT solve mid-session context bloat — use /strategic-compact for that.
+description: Use when starting, continuing, or closing a Claude Code session on a multi-session project. Scaffolds a small per-project wiki (wiki/) and runs an 11-step save+sync that produces a paste-and-resume handoff prompt. Solves cross-session amnesia. Does NOT solve mid-session context bloat — use /strategic-compact for that.
 ---
 
 # context-bridge
 
-A skill that stops cross-session amnesia in Claude Code projects. Each project gets a small `.claude/wiki/` (markdown, append-only) plus a save+sync protocol that produces a paste-and-resume handoff prompt for the next session.
+A skill that stops cross-session amnesia in Claude Code projects. Each project gets a small `wiki/` (markdown, append-only) plus a save+sync protocol that produces a paste-and-resume handoff prompt for the next session.
 
 ## What this skill does
 
-- **Scaffolds** a `.claude/wiki/` with 4 root files (`_hot`, `_log`, `_findings`, `_schema`) plus `decisions/` and `gotchas/` as they accrue.
+- **Scaffolds** a `wiki/` with 4 root files (`_hot`, `_log`, `_findings`, `_schema`) plus `decisions/` and `gotchas/` as they accrue.
 - **Captures** non-obvious learnings into the wiki during a session (`/cb-ingest`).
 - **Closes** a session via an 11-step save+sync that updates the wiki, commits, and prints a handoff prompt (`/cb-save-sync` → `/cb-handoff`).
 - **Embeds** two honesty rules (never-fabricate, 95% confidence) into the project's `CLAUDE.md` so the discipline travels with the wiki.
@@ -92,9 +92,9 @@ The output of `/cb-handoff`. Pasted into a fresh session = warm resume in <30s.
 I'm continuing the <project> work. Last session closed <YYYY-MM-DD>.
 
 Read these in order, fast:
-1. <project>/.claude/wiki/_hot.md
-2. <project>/.claude/wiki/_log.md (last entry only)
-3. <project>/.claude/wiki/_findings.md
+1. <project>/wiki/_hot.md
+2. <project>/wiki/_log.md (last entry only)
+3. <project>/wiki/_findings.md
 4. <project>/SESSION_HANDOFF_<date>.md (full handoff)
 
 Then summarize back to me in 5 bullets:
@@ -140,7 +140,13 @@ Full schema: [references/findings-register.md](references/findings-register.md).
 4. Work normally. At session close say "save and sync" → skill runs `/cb-save-sync` → `/cb-handoff`.
 5. Next session, paste the handoff prompt. Warm resume.
 
-## Migration from an existing `.claude/wiki/`
+## Migration from an existing wiki
+
+The wiki lives in `wiki/` at the project root. Older versions used `.claude/wiki/`.
+
+- Only `/cb-init` moves a wiki. Every other command, and the lint, reports the old place, names `/cb-init`, and writes nothing.
+- `/cb-init` shows one move plan inside its final confirmation: one ignore line per ignored file, links recomputed to the same targets, and CLAUDE.md paths. It moves with `git mv` and checks the result.
+- If both folders exist and `.claude/wiki/` holds pages, every command stops and writes nothing.
 
 `/cb-init` detects prior wikis (Karpathy `llm-wiki` or your own) and prompts:
 

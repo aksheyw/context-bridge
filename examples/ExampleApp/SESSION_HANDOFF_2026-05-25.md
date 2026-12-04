@@ -12,9 +12,9 @@
 I'm continuing the ExampleApp work. Last session closed 2026-05-25.
 
 Read these in order, fast:
-1. .claude/wiki/_hot.md
-2. .claude/wiki/_log.md (most recent session entry only)
-3. .claude/wiki/_findings.md
+1. wiki/_hot.md
+2. wiki/_log.md (most recent session entry only)
+3. wiki/_findings.md
 4. SESSION_HANDOFF_2026-05-25.md (this file — full handoff context)
 
 Then summarize back to me in 5 bullets:
@@ -76,13 +76,13 @@ Session 2 landed `add-task` end-to-end on SQLite + ISO 8601 UTC timestamps. The 
 |---|---|---|---|---|
 | F1 | Timestamps display in wrong timezone | 🟡 HIGH | RESOLVED 2026-05-25 | RESOLVED → promote to gotcha next session |
 
-Full detail: `.claude/wiki/_findings.md`
+Full detail: `wiki/_findings.md`
 
 ---
 
 ## Decisions to date
 
-- 2026-05-23: Storage backend = SQLite (single file at `~/.exampleapp/todos.db`). See `.claude/wiki/decisions/d-2026-05-23-storage-sqlite-vs-json.md`.
+- 2026-05-23: Storage backend = SQLite (single file at `~/.exampleapp/todos.db`). See `wiki/decisions/d-2026-05-23-storage-sqlite-vs-json.md`.
 - 2026-05-25: Timestamp format = ISO 8601 UTC strings (recorded inline in F1; will be in gotcha next session).
 
 ---
@@ -102,8 +102,8 @@ Full detail: `.claude/wiki/_findings.md`
 - Remote: (none — local-only project)
 
 ### Wiki
-- `.claude/wiki/_hot.md`, `_log.md`, `_findings.md`, `_schema.md`
-- `.claude/wiki/decisions/d-2026-05-23-storage-sqlite-vs-json.md`
+- `wiki/_hot.md`, `_log.md`, `_findings.md`, `_schema.md`
+- `wiki/decisions/d-2026-05-23-storage-sqlite-vs-json.md`
 
 ### Prior handoffs
 - (none — first handoff)

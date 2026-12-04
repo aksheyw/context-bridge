@@ -6,6 +6,16 @@ description: Capture a non-obvious learning into the wiki. Routes to gotchas/, _
 
 You are running the context-bridge `/cb-ingest` command. The user has surfaced a non-obvious insight mid-session and wants it preserved. Decide where it belongs, write it, confirm.
 
+## Where the wiki lives
+
+The wiki lives in `wiki/` at the project root. Older versions of context-bridge put it in `.claude/wiki/`. Check both folders before you write anything. A page is any `.md` file. Only `/cb-init` ever moves a wiki. This command never does.
+
+- **Only `wiki/` exists:** use it.
+- **Both exist, and `.claude/wiki/` holds no page:** use `wiki/`. Mention the empty old folder. Do not touch it.
+- **Both exist, and `.claude/wiki/` holds any page:** stop. Report both folders and the page count of each. Write nothing. The user must first choose which one to keep.
+- **Only `.claude/wiki/` exists:** stop before writing anything. Say: "Your wiki is in the old place, `.claude/wiki/`. Run `/cb-init` to see a plan for moving it to `wiki/`. Then run this command again."
+- **Neither exists:** there is no wiki. Say so, suggest `/cb-init`, and stop.
+
 ## The bar — what to ingest
 
 Only NON-OBVIOUS, DURABLE knowledge. If a future session can re-derive it from code or `git log`, **skip**. Decline gracefully:
@@ -49,10 +59,10 @@ Do NOT write the input anywhere — not even temporarily.
 
 Ask the user once (or infer if obvious from the input):
 
-- **gotcha** → external surprise + fix. Write a new file under `.claude/wiki/gotchas/gotcha-<slug>.md`.
-- **decision** → architectural choice. Write a new file under `.claude/wiki/decisions/d-YYYY-MM-DD-<slug>.md`.
-- **finding** → known issue, not yet resolved. Append to `.claude/wiki/_findings.md`.
-- **log-note** → small contextual note. Append to today's session entry in `.claude/wiki/_log.md` under a `**Notes:**` subsection (create the subsection if absent).
+- **gotcha** → external surprise + fix. Write a new file under `wiki/gotchas/gotcha-<slug>.md`.
+- **decision** → architectural choice. Write a new file under `wiki/decisions/d-YYYY-MM-DD-<slug>.md`.
+- **finding** → known issue, not yet resolved. Append to `wiki/_findings.md`.
+- **log-note** → small contextual note. Append to today's session entry in `wiki/_log.md` under a `**Notes:**` subsection (create the subsection if absent).
 
 If user-typed input clearly fits (e.g. "decision: we picked Postgres over Mongo because…"), use that classification without asking.
 
@@ -67,14 +77,14 @@ For `gotcha` and `decision` types, read the canonical template and fill in place
 - **Template:** read `~/.claude/skills/context-bridge/templates/gotcha.md` (or wherever the skill is installed; see `/cb-init` step 0 for templates-locate logic).
 - **Substitutions:** `<short title>` → user's summary; `YYYY-MM-DD` → today.
 - **Status:** the shipped template defaults to `status: resolved`. If the user is capturing a gotcha that's still being investigated (rare — usually that's a `finding`, not a gotcha), change to `status: open` after writing.
-- **Path:** `.claude/wiki/gotchas/gotcha-<slug>.md` where `<slug>` is a 2-4 word kebab-case summary.
+- **Path:** `wiki/gotchas/gotcha-<slug>.md` where `<slug>` is a 2-4 word kebab-case summary.
 
 ### decision format
 
 - **Template:** read `~/.claude/skills/context-bridge/templates/decision.md`.
 - **Substitutions:** `<decision title>` → user's summary; `YYYY-MM-DD` → today.
 - **Status:** the shipped template defaults to `status: accepted`. Use `proposed` if the decision is still pending team-or-future-self review; `superseded` only when retiring an older decision.
-- **Path:** `.claude/wiki/decisions/d-YYYY-MM-DD-<slug>.md`.
+- **Path:** `wiki/decisions/d-YYYY-MM-DD-<slug>.md`.
 
 ### finding format (append to `_findings.md`)
 

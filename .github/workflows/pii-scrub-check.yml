@@ -256,13 +256,31 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          WIKI="examples/ExampleApp/.claude/wiki"
+          WIKI="examples/ExampleApp/wiki"
           if [ ! -d "$WIKI" ]; then
-            echo "$WIKI not found — skipping wiki-lint gate."
-            exit 0
+            if [ -d "examples/ExampleApp/.claude/wiki" ]; then
+              echo "::error::$WIKI is missing; the fixture is still in the old place, examples/ExampleApp/.claude/wiki. Move it to $WIKI."
+            else
+              echo "::error::$WIKI is missing."
+            fi
+            exit 1
           fi
           # --no-stale: the shipped fixture is frozen; its dates age past 30 days by design.
           python3 scripts/wiki-lint.py "$WIKI" --no-stale
+          # A finding inside an HTML comment (the template's hidden "## F1") must not count.
+          TMP="$(mktemp -d)"
+          printf -- '---\ntitle: Findings\nupdated: 2026-01-01\n---\n\n<!--\n## F1 - example\n-->\n\n## F1 - real finding\n' > "$TMP/_findings.md"
+          python3 scripts/wiki-lint.py "$TMP" --no-stale
+          rm -rf "$TMP"
+          # Fences are stripped before comments: a fenced "<!--" must not hide a later broken link.
+          OUT="$(python3 scripts/wiki-lint.py scripts/lint-fixtures/fence-comment --no-stale 2>&1 || true)"
+          if ! printf '%s' "$OUT" | grep -q 'missing-page'; then
+            echo "$OUT"
+            echo "::error::a broken link after a fenced '<!--' was hidden"
+            exit 1
+          fi
+          # A "## F1" inside a tilde fence is code, not a finding.
+          python3 scripts/wiki-lint.py scripts/lint-fixtures/tilde-finding --no-stale
           echo "Wiki-lint gate OK."
 
       - name: Install shellcheck (macOS only — ubuntu has it pre-installed)

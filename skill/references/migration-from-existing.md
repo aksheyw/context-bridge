@@ -1,6 +1,6 @@
 # Migration from an existing wiki
 
-> What `/cb-init` does when it detects a pre-existing `.claude/wiki/` directory. Three branches: migrate, adopt as-is, refuse.
+> What `/cb-init` does when it detects a pre-existing `wiki/` directory. Three branches: migrate, adopt as-is, refuse.
 
 > **Provenance:** original to context-bridge. Closes finding F4 in the v0.0 design audit.
 
@@ -8,7 +8,7 @@
 
 ## Detection
 
-When `/cb-init` runs, step 1 (pre-flight scan) inspects `.claude/wiki/` if present:
+When `/cb-init` runs, step 1 (pre-flight scan) inspects `wiki/` if present:
 
 | What it finds | What it concludes |
 |---|---|
@@ -19,6 +19,33 @@ When `/cb-init` runs, step 1 (pre-flight scan) inspects `.claude/wiki/` if prese
 | Directory exists but is empty | Treat as missing — run greenfield scaffold. |
 
 Detection is non-destructive — no files are read into memory beyond filename listings + presence checks. The CLAUDE.md marker check uses the exact string `<!-- context-bridge:begin -->`.
+
+---
+
+## Moving from .claude/wiki/ (before this version)
+
+Older versions of context-bridge kept the wiki in `.claude/wiki/`. It now lives in `wiki/` at the project root. A hidden dot-folder is harder to find, and Obsidian can open `wiki/` directly. A page below means any `.md` file.
+
+**Only `/cb-init` moves a wiki.** `/cb-status`, `/cb-ingest`, `/cb-save-sync` and `/cb-handoff` report the old place, name `/cb-init`, and write nothing. `/cb-status` still prints its summary from the old folder. `scripts/wiki-lint.py` lints the old folder in place.
+
+**What `/cb-init` does.** In its read-only pre-flight, it lists every file and symlink under `.claude/wiki/` in three groups: tracked (`git ls-files`), ignored (`git check-ignore`), and untracked but not ignored. Then it builds ONE move plan:
+
+1. **Ignore lines.** One line per file that git ignores today, written for its new path. Example: `.claude/wiki/notes/a-private.md` needs `/wiki/notes/a-private.md`. Never one blanket `wiki/` line, because that would hide pages that are tracked or visible today. These lines are added BEFORE the move, so a private note never shows up as an untracked file.
+2. **Links and symlinks that leave the wiki.** Each one is recomputed to point at the SAME file from the new place. Example: in `.claude/wiki/topic.md`, `../rules.md` points at `.claude/rules.md`, so it becomes `../.claude/rules.md`. Links that stay inside the wiki do not change.
+3. **CLAUDE.md paths.** Every `.claude/wiki/` in the project's CLAUDE.md, which becomes `wiki/`.
+
+The plan is part of `/cb-init`'s one final confirmation. Nothing moves before your final yes. If you refuse, nothing moves. After a yes, `/cb-init`:
+
+1. checks again that `wiki/` does not exist, and stops if it does;
+2. adds the ignore lines;
+3. runs `git mv .claude/wiki wiki` in a git repo with tracked wiki files (so they stay tracked as renames), or plain `mv` otherwise;
+4. applies the link and CLAUDE.md changes;
+5. checks the same page count, no `wiki/wiki/` folder, every ignored file still ignored, and every tracked file still tracked;
+6. shows `git status --untracked-files=all`.
+
+**If both folders exist and `.claude/wiki/` holds any page,** every command stops. It reports both folders with their page counts and writes nothing into either. It never creates a fresh wiki in this case. The lint, run with no path, prints both counts and exits 1 until you pass one path. If `.claude/wiki/` holds no page, the commands use `wiki/` and leave the old folder alone.
+
+You can also move it by hand. Follow the same steps, in the same order.
 
 ---
 
@@ -98,16 +125,16 @@ If your wiki follows Karpathy's shape, the **migrate** branch is the recommended
 
 ### Plain `notes/` directory
 
-If your project uses `.claude/notes/` or similar instead of `.claude/wiki/`, context-bridge does NOT auto-migrate. The detection runs only against `.claude/wiki/`. Two paths:
+If your project uses `.claude/notes/` or similar instead of `wiki/`, context-bridge does NOT auto-migrate. The detection runs only against `wiki/` (and the old `.claude/wiki/`, see "Moving from .claude/wiki/" above). Two paths:
 
-- Move your existing notes to `.claude/wiki/` first, then run `/cb-init` (it'll detect them).
+- Move your existing notes to `wiki/` first, then run `/cb-init` (it'll detect them).
 - Or run `/cb-init` greenfield and migrate manually as time permits.
 
 The skill won't touch directories it doesn't know about.
 
 ### `tasks/lessons.md` style
 
-Some projects use a single-file `tasks/lessons.md` for cross-session learnings. This coexists with `.claude/wiki/` cleanly — `/cb-init` doesn't touch it. The user decides whether to consolidate.
+Some projects use a single-file `tasks/lessons.md` for cross-session learnings. This coexists with `wiki/` cleanly — `/cb-init` doesn't touch it. The user decides whether to consolidate.
 
 If you want to migrate `tasks/lessons.md` into the wiki:
 - Recent / actionable entries → `gotchas/gotcha-<topic>.md` (one per lesson with a non-obvious root cause).
@@ -118,7 +145,7 @@ No automation for this migration in v0.1. It's a manual review job.
 
 ### Confluence / Notion / external wiki
 
-Out of scope. Context-bridge is local-markdown by design (single-developer, single-machine — see `SKILL.md` "What this skill does NOT do"). If you have an external wiki, treat context-bridge's local `.claude/wiki/` as a session-state cache and your external wiki as the durable team docs. They serve different needs.
+Out of scope. Context-bridge is local-markdown by design (single-developer, single-machine — see `SKILL.md` "What this skill does NOT do"). If you have an external wiki, treat context-bridge's local `wiki/` as a session-state cache and your external wiki as the durable team docs. They serve different needs.
 
 ---
 
