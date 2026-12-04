@@ -32,14 +32,14 @@ When prod is down, you don't want a save+sync gate between you and a deploy. Use
 
 If the project's primary maintainer is someone else (e.g. you're a contributor doing a PR), don't impose a wiki convention on their repo. Either:
 
-1. Use a personal-notes file you don't commit (`.claude/wiki/_hot.md` is fine if their `.gitignore` excludes `.claude/`), or
+1. Use a personal-notes file you don't commit (`wiki/_hot.md` is fine if you keep `wiki/` out of git, for example by listing it in `.git/info/exclude`), or
 2. Ask them whether they want context-bridge — if yes, then `/cb-init` together.
 
 ---
 
 ## The team already uses a different convention
 
-If your team has ADRs in `docs/adr/`, decisions in Confluence, and a strong shared norm — adding `.claude/wiki/` creates a second source of truth. That's worse than no wiki.
+If your team has ADRs in `docs/adr/`, decisions in Confluence, and a strong shared norm — adding `wiki/` creates a second source of truth. That's worse than no wiki.
 
 **Two compromises that work:**
 - Use context-bridge for YOUR personal session state (`_hot.md` only, gitignored), keep the team's existing ADR/Confluence flow for shared knowledge.
@@ -88,7 +88,7 @@ If you finish reading this page and still aren't sure — try the skill for **on
 
 ```bash
 rm -rf ~/.claude/skills/context-bridge
-# Optionally also: rm -rf <project>/.claude/wiki and remove the CLAUDE.md marked block
+# Optionally also: rm -rf <project>/wiki and remove the CLAUDE.md marked block
 ```
 
 The skill is small on purpose. It's also easy on purpose to walk away from.

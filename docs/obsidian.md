@@ -1,19 +1,18 @@
 # Using your wiki with Obsidian
 
-context-bridge's wiki is plain markdown with `[[wiki-links]]`, so it doubles as an [Obsidian](https://obsidian.md) vault — no conversion, no plugin. This page shows how to open it, what works, and the one setup gotcha.
+context-bridge's wiki is plain markdown with `[[wiki-links]]`, so it doubles as an [Obsidian](https://obsidian.md) vault. There is no conversion and no plugin. This page shows how to open it and what works.
 
 > context-bridge is **not** a note-taking app (see [`what-this-is-not.md`](what-this-is-not.md)). This is compatibility, not a pivot: if Obsidian is already your PKM, your project wiki shows up there too. The wiki concept itself comes from [Karpathy's LLM Wiki pattern](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f).
 
-## The one rule: open `.claude/wiki/` AS the vault
+## Open `wiki/` as the vault
 
-Obsidian's file explorer hides dot-folders by default, with no reliable built-in toggle ([Obsidian forum](https://forum.obsidian.md/t/hidden-folders-dotfiles-not-showing-in-file-explorer-despite-detect-all-file-types-being-enabled/106685)). The wiki lives inside `.claude/`, so:
+The wiki lives in `wiki/` at your project root. It is a normal folder, not a hidden one, so Obsidian and your file picker show it.
 
-- ❌ **Don't** open your project root as a vault — `.claude/` is hidden, and the explorer looks empty.
-- ✅ **Do** open `.claude/wiki/` *itself* as the vault root. Its files (`_hot.md`, `decisions/`, …) use underscores, not dots, so they show fine.
+In Obsidian: **Open folder as vault**, then select `<your-project>/wiki/`.
 
-In Obsidian: **Open folder as vault** → select `<your-project>/.claude/wiki/`.
+Opening the `wiki/` folder keeps the vault to wiki pages only. You can open the whole project root instead. Then Obsidian also lists your code and other files, and it writes its `.obsidian/` folder at the project root. Add `.obsidian/` to the project's own `.gitignore` if you do this.
 
-> **The OS folder picker hides dot-folders too.** When Obsidian's "Open folder as vault" dialog appears, you may not see `.claude/` at first. Reveal hidden folders in the dialog: macOS → press `Cmd+Shift+.`; most Linux file dialogs → press `Ctrl+H`; or paste/type the full path to `.claude/wiki/`. You can also drag the `.claude/wiki/` folder from a terminal onto Obsidian's vault picker.
+> **Wiki still in `.claude/wiki/`?** Older versions of context-bridge kept it there, and Obsidian hides dot-folders. Move it first: run any `/cb-*` command and say yes when it offers, or run `mv .claude/wiki wiki` yourself. See [`migration-from-existing.md`](../skill/references/migration-from-existing.md).
 
 ## What works out of the box
 
@@ -28,11 +27,11 @@ In Obsidian: **Open folder as vault** → select `<your-project>/.claude/wiki/`.
 
 ## The `.obsidian/` config folder
 
-When you open the vault, Obsidian writes a `.obsidian/` config folder into it (here: `.claude/wiki/.obsidian/`). It changes constantly (`workspace.json`) and should not be committed. context-bridge gitignores it for you:
+When you open the vault, Obsidian writes a `.obsidian/` config folder into it (here: `wiki/.obsidian/`). It changes constantly (`workspace.json`) and should not be committed. context-bridge gitignores it for you:
 
 - This repo and `/cb-init`-scaffolded projects ship a `.gitignore` rule for `.obsidian/`.
-- Committed it by accident already? `git rm -r --cached .claude/wiki/.obsidian` then commit.
-- Renamed your config folder (Obsidian Settings → "Override config folder")? The default `.obsidian/` rule won't match a custom name — add it (e.g. `.obsidian-work/`) to `.claude/wiki/.gitignore` too.
+- Committed it by accident already? `git rm -r --cached wiki/.obsidian` then commit.
+- Renamed your config folder (Obsidian Settings → "Override config folder")? The default `.obsidian/` rule won't match a custom name — add it (e.g. `.obsidian-work/`) to `wiki/.gitignore` too.
 
 ## What NOT to do
 
@@ -40,7 +39,7 @@ This is read + navigate, not two-way authoring. Don't write Obsidian-only syntax
 
 ## Verify it yourself
 
-Open the shipped example — `examples/ExampleApp/.claude/wiki/` — as a vault, and confirm:
+Open the shipped example — `examples/ExampleApp/wiki/` — as a vault, and confirm:
 
 1. The file explorer shows `_hot.md`, `_log.md`, `_findings.md`, `decisions/`, `gotchas/`.
 2. Graph view shows edges between pages that link each other in the body.

@@ -16,6 +16,16 @@ Steps are numbered 0-10 (11 steps total). N is the step's number; the denominato
 
 ---
 
+## First: check where the wiki lives
+
+The wiki lives in `wiki/` at the project root. Older versions of context-bridge put it in `.claude/wiki/`.
+
+- If `wiki/` exists, use it. If `.claude/wiki/` also exists, tell the user the old copy is still there. Do not touch it.
+- If `wiki/` does not exist but `.claude/wiki/` does, the wiki is in its old place. Do this:
+  1. Tell the user: "Your wiki is in the old place, `.claude/wiki/`. It now lives in `wiki/` at the project root."
+  2. Offer two changes: run `mv .claude/wiki wiki`, and change every `.claude/wiki/` in this project's CLAUDE.md to `wiki/`.
+  3. Do nothing else until the user says yes. If they say no, stop here.
+
 ## Step 0 — Secret + PII scan (BLOCK on hit)
 
 1. Identify files touched this session via `git status --porcelain` and any uncommitted changes.

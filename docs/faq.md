@@ -22,11 +22,11 @@ If you're under 1 session/week, you're probably not the target user — see [`do
 
 ### Does the wiki get checked in to git?
 
-Yes, by default. The wiki lives at `.claude/wiki/` in your project; standard git tracks it.
+Yes, by default. The wiki lives at `wiki/` in your project; standard git tracks it.
 
 If you want some pages private:
 - Name them `*-private.md` and add `*-private.md` to `.gitignore`.
-- Or put the whole `.claude/wiki/` in `.gitignore` if you want a personal-only wiki.
+- Or put the whole `wiki/` in `.gitignore` if you want a personal-only wiki.
 
 Trade-off: gitignoring the wiki means losing it if you `rm -rf` the project or swap machines without backup.
 
@@ -52,11 +52,17 @@ See [`docs/adapting-to-other-tools.md`](adapting-to-other-tools.md).
 
 ### Can I use this with Obsidian?
 
-Yes. The wiki is plain markdown with `[[wiki-links]]`, so `.claude/wiki/` opens directly as an Obsidian vault — read pages, navigate the graph, use tags. One gotcha: open `.claude/wiki/` *itself* as the vault (not the project root, since Obsidian hides dot-folders). Full guide: [`docs/obsidian.md`](obsidian.md).
+Yes. The wiki is plain markdown with `[[wiki-links]]`, so `wiki/` opens directly as an Obsidian vault. You can read pages, navigate the graph and use tags. Open the `wiki/` folder as the vault. Full guide: [`docs/obsidian.md`](obsidian.md).
 
 ---
 
-### What if I already have a `.claude/wiki/` from another setup?
+### What if my wiki is still in `.claude/wiki/`?
+
+Older versions of context-bridge kept the wiki there. Every `/cb-*` command notices this. It offers to run `mv .claude/wiki wiki` and to update the paths in your CLAUDE.md. It does nothing until you say yes. Details: [`migration-from-existing.md`](../skill/references/migration-from-existing.md).
+
+---
+
+### What if I already have a `wiki/` from another setup?
 
 `/cb-init` detects it and asks: **migrate**, **adopt as-is**, or **refuse**. Nothing is touched until you choose.
 
@@ -119,12 +125,12 @@ CI enforces this — see [`.github/workflows/pii-scrub-check.yml`](../.github/wo
 rm -rf ~/.claude/skills/context-bridge
 ```
 
-That removes the skill bundle. Your per-project `.claude/wiki/` and the `CLAUDE.md` marked section remain — they're plain files, not coupled to the skill being installed.
+That removes the skill bundle. Your per-project `wiki/` and the `CLAUDE.md` marked section remain — they're plain files, not coupled to the skill being installed.
 
 If you want a full uninstall:
 ```bash
 cd <your-project>
-rm -rf .claude/wiki
+rm -rf wiki
 # Manually remove the block between <!-- context-bridge:begin --> and <!-- context-bridge:end --> in CLAUDE.md
 ```
 

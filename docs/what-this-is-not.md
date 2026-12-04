@@ -19,7 +19,7 @@ context-bridge addresses **cross-session amnesia** (failure mode #2 in [`docs/wh
 
 ## ❌ Multi-user / team-shared knowledge
 
-The wiki lives in `.claude/wiki/` inside a single project on a single machine. It is committed to git, so a team member who clones the repo *can* read it — but the protocol assumes one author maintaining one mental model.
+The wiki lives in `wiki/` inside a single project on a single machine. It is committed to git, so a team member who clones the repo *can* read it — but the protocol assumes one author maintaining one mental model.
 
 Specifically NOT supported:
 - Concurrent edits to `_hot.md` from two people on the same day.
@@ -77,7 +77,7 @@ If the wiki page restates what `git log` would tell you, it's wasted lines. Cut 
 
 ## ❌ A monorepo coordination layer
 
-v0.1 assumes one project = one wiki at `<project>/.claude/wiki/`. Per-package wikis inside a monorepo are a v0.2 candidate. Adopters with monorepos today: either pick ONE package as the "primary" and put the wiki at the monorepo root, or wait for v0.2.
+v0.1 assumes one project = one wiki at `<project>/wiki/`. Per-package wikis inside a monorepo are a v0.2 candidate. Adopters with monorepos today: either pick ONE package as the "primary" and put the wiki at the monorepo root, or wait for v0.2.
 
 ---
 
@@ -89,7 +89,7 @@ The pre-commit hook scans for **secrets and proper nouns in wiki content**. It d
 
 ## ❌ A migration tool from other systems
 
-If you have a Notion knowledge base or a wiki in another format, context-bridge does NOT have an importer. `/cb-init` detects existing `.claude/wiki/` setups ([Karpathy LLMwiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) or your own) and prompts for migration *within* that surface; it does not pull in external systems.
+If you have a Notion knowledge base or a wiki in another format, context-bridge does NOT have an importer. `/cb-init` detects existing `wiki/` setups ([Karpathy LLMwiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) or your own) and prompts for migration *within* that surface; it does not pull in external systems.
 
 This is intentional: the act of deciding what to carry over is itself useful curation. An automatic import would dump everything, and most of it isn't worth carrying.
 

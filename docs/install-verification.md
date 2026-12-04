@@ -74,7 +74,7 @@ If any of those four directories are missing post-install, the install is incomp
 | Path | Owned by |
 |---|---|
 | `~/.claude/skills/context-bridge/` | The skill itself (read-only after install) |
-| `<project>/.claude/wiki/` | Your project's content (writable; created by `/cb-init`) |
+| `<project>/wiki/` | Your project's content (writable; created by `/cb-init`) |
 | `<project>/CLAUDE.md` | Your project's project-instructions; `/cb-init` appends a marked section here |
 | `<project>/.githooks/pre-commit` | Optional, opt-in via `git config core.hooksPath .githooks` |
 | `<project>/.cb-scrub-list` | Optional, gitignored, per-project proper-noun list |
@@ -85,7 +85,7 @@ If any of those four directories are missing post-install, the install is incomp
 rm -rf ~/.claude/skills/context-bridge
 ```
 
-That removes the skill bundle. Your per-project `.claude/wiki/` and the marked section in `CLAUDE.md` remain — they're not coupled to the skill being installed. You can delete them manually if you want a full uninstall.
+That removes the skill bundle. Your per-project `wiki/` and the marked section in `CLAUDE.md` remain — they're not coupled to the skill being installed. You can delete them manually if you want a full uninstall.
 
 ## If something here is wrong
 

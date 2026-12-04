@@ -1,11 +1,39 @@
 ---
 title: Session Log
-updated: 2026-05-25
+updated: 2026-05-26
 ---
 
 # Session Log — ExampleApp
 
 Append-only. Newest entries at the top. One section per session.
+
+---
+
+## Session 3 — 2026-05-26 — Warm resume; `list` / `done` / `delete` shipped
+
+**Closed:** 2026-05-26 (Tue, evening)
+**Duration:** ~2.5h
+**Focus:** Warm-resume from the SESSION_HANDOFF_2026-05-25.md handoff. Implement the remaining CRUD commands. Promote F1 to a gotcha.
+
+**Done:**
+- Warm-resume worked: pasted the handoff prompt; Claude summarised the 5 bullets correctly and asked the 3 questions before touching code.
+- Implemented `list` command (sequential int IDs, plain text output, open tasks first then done, sorted by created_at desc). `--all` flag accepted.
+- Implemented `done <id>` command.
+- Implemented `delete <id> --confirm` command. Hard-delete (no soft-delete table).
+- Wrote E2E pytest covering add → list → done → delete.
+- Promoted F1 timezone-display finding to `gotchas/gotcha-timezones-display.md` with the three-rule lesson.
+
+**Decisions:**
+- Task IDs: sequential ints (rejected: short hashes).
+- `list --all`: accepted as a flag on `list` (rejected: separate `list-all` command).
+- CLI output: plain text for v1 (rejected: `--json` flag — deferred to v1.1).
+- Delete: hard-delete with `--confirm` (rejected: soft-delete trash table).
+
+**Findings opened:** none.
+
+**Findings closed:** F1 (RESOLVED + promoted to gotcha).
+
+**Next:** see `_hot.md`. Packaging + tagging v1.0.0.
 
 ---
 
@@ -41,7 +69,7 @@ Append-only. Newest entries at the top. One section per session.
 **Done:**
 - Defined v1 scope: single-list todo CLI; add / list / done / delete; no due-dates / tags / multi-list.
 - Decided storage: SQLite single file at `~/.exampleapp/todos.db`. Rejected: JSON file, plaintext lines.
-- Bootstrapped `.claude/wiki/` via `/cb-init`.
+- Bootstrapped `wiki/` via `/cb-init`.
 - Wrote first decision page: `decisions/d-2026-05-23-storage-sqlite-vs-json.md`.
 
 **Decisions:**

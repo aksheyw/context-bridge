@@ -8,13 +8,23 @@ You are running the context-bridge `/cb-handoff` command. Produce the paste-and-
 
 This command is normally invoked by `/cb-save-sync` step 10. It can also run standalone — useful for handing off mid-week without doing the full save+sync.
 
+## First: check where the wiki lives
+
+The wiki lives in `wiki/` at the project root. Older versions of context-bridge put it in `.claude/wiki/`.
+
+- If `wiki/` exists, use it. If `.claude/wiki/` also exists, tell the user the old copy is still there. Do not touch it.
+- If `wiki/` does not exist but `.claude/wiki/` does, the wiki is in its old place. Do this:
+  1. Tell the user: "Your wiki is in the old place, `.claude/wiki/`. It now lives in `wiki/` at the project root."
+  2. Offer two changes: run `mv .claude/wiki wiki`, and change every `.claude/wiki/` in this project's CLAUDE.md to `wiki/`.
+  3. Do nothing else until the user says yes. If they say no, stop here.
+
 ## Step 1 — Read project state
 
 Read in order. None are strictly required, but the prompt is thin without them.
 
-1. `.claude/wiki/_hot.md`
-2. `.claude/wiki/_log.md` (most recent session section only)
-3. `.claude/wiki/_findings.md` (open items only, severity-ordered)
+1. `wiki/_hot.md`
+2. `wiki/_log.md` (most recent session section only)
+3. `wiki/_findings.md` (open items only, severity-ordered)
 4. The current branch + most-recent commit (`git rev-parse --abbrev-ref HEAD`, `git log -1 --format='%h %s'`).
 5. The most recent prior `SESSION_HANDOFF_*.md` at repo root (if any) — for continuity, not for content copy-paste.
 
@@ -26,9 +36,9 @@ Generate this exact shape (substituting brackets):
 I'm continuing the <project-name> work. Last session closed <YYYY-MM-DD>.
 
 Read these in order, fast:
-1. .claude/wiki/_hot.md
-2. .claude/wiki/_log.md (most recent session entry only)
-3. .claude/wiki/_findings.md
+1. wiki/_hot.md
+2. wiki/_log.md (most recent session entry only)
+3. wiki/_findings.md
 4. SESSION_HANDOFF_<YYYY-MM-DD>.md (this file — full handoff context)
 
 Then summarize back to me in 5 bullets:
@@ -102,7 +112,7 @@ should produce. Pulled from _log.md latest entry + _hot.md current phase.>
 |---|---|---|---|---|
 | F<id> | <title> | <severity> | <phase> | <status> |
 
-Full detail: `.claude/wiki/_findings.md`
+Full detail: `wiki/_findings.md`
 
 ---
 
@@ -119,7 +129,7 @@ Full detail: `.claude/wiki/_findings.md`
 - Remote: <result of `git remote get-url origin`, or "no remote">
 
 ### Wiki
-- `_hot.md`, `_log.md`, `_findings.md`, `_schema.md` at `.claude/wiki/`
+- `_hot.md`, `_log.md`, `_findings.md`, `_schema.md` at `wiki/`
 
 ### Prior handoffs
 <list the 3 most recent SESSION_HANDOFF_*.md files at repo root>

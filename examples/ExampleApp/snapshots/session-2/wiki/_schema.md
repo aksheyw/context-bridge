@@ -1,6 +1,6 @@
 ---
 title: Wiki Schema — ExampleApp
-updated: 2026-05-26
+updated: 2026-05-23
 ---
 
 # Wiki Schema — ExampleApp
@@ -26,7 +26,7 @@ Optional fields used by ExampleApp:
 
 ---
 
-## Files at root of `.claude/wiki/`
+## Files at root of `wiki/`
 
 | File | Purpose | Lifecycle |
 |---|---|---|

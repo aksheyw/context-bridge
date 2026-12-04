@@ -1,6 +1,6 @@
 # ExampleApp — context-bridge worked example
 
-`ExampleApp` is a fictional todo product used to demonstrate how a `.claude/wiki/` evolves across three real-shaped sessions. **No real project names, no real services, no real personal data.**
+`ExampleApp` is a fictional todo product used to demonstrate how a `wiki/` evolves across three real-shaped sessions. **No real project names, no real services, no real personal data.**
 
 The premise: a solo developer building a personal CLI todo tool. Three sessions over a long weekend (Sat → Mon → Tue, 2026-05-23 → 2026-05-26):
 
@@ -14,25 +14,25 @@ The premise: a solo developer building a personal CLI todo tool. Three sessions 
 
 1. **`README.md`** (this file) — the meta-explanation.
 2. **`CLAUDE.md`** — the marked context-bridge section + ExampleApp's own conventions.
-3. **`.claude/wiki/`** — the **final state** of the wiki (i.e. after session 3 closed).
+3. **`wiki/`** — the **final state** of the wiki (i.e. after session 3 closed).
 4. **`SESSION_HANDOFF_2026-05-25.md`** — the handoff produced at the end of session 2, used as the warm-resume entry for session 3.
 5. **`snapshots/`** — the wiki state captured at each session-close. Diff between snapshots to see the protocol's compound effect.
 
 ## What you can demo from this
 
-- **`/cb-init` greenfield setup** — Look at `snapshots/session-1/.claude/wiki/` to see exactly what `/cb-init` scaffolds.
+- **`/cb-init` greenfield setup** — Look at `snapshots/session-1/wiki/` to see exactly what `/cb-init` scaffolds.
 - **A real decision capture** — `decisions/d-2026-05-23-storage-sqlite-vs-json.md` shows the format with rejected alternatives and consequences.
-- **A finding lifecycle: OPEN → RESOLVED → promoted to gotcha** — Watch F1 in `snapshots/session-2/.claude/wiki/_findings.md` (OPEN→RESOLVED in the same session), then `gotchas/gotcha-timezones-display.md` in session-3.
+- **A finding lifecycle: OPEN → RESOLVED → promoted to gotcha** — Watch F1 in `snapshots/session-2/wiki/_findings.md` (OPEN→RESOLVED in the same session), then `gotchas/gotcha-timezones-display.md` in session-3.
 - **A warm resume from a handoff** — `SESSION_HANDOFF_2026-05-25.md` is the prompt session 3 starts with.
 
 ## Diff a snapshot to see what changed
 
 ```bash
-diff -ru examples/ExampleApp/snapshots/session-1/.claude/wiki \
-         examples/ExampleApp/snapshots/session-2/.claude/wiki
+diff -ru examples/ExampleApp/snapshots/session-1/wiki \
+         examples/ExampleApp/snapshots/session-2/wiki
 
-diff -ru examples/ExampleApp/snapshots/session-2/.claude/wiki \
-         examples/ExampleApp/snapshots/session-3/.claude/wiki
+diff -ru examples/ExampleApp/snapshots/session-2/wiki \
+         examples/ExampleApp/snapshots/session-3/wiki
 ```
 
 Each diff is the **exact** delta that `/cb-save-sync` step 7 would produce at session close.

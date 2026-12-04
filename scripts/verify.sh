@@ -251,7 +251,7 @@ gate_8_wiki_lint() {
     fail "Gate 8: python3 not available"
     return
   fi
-  local wiki="examples/ExampleApp/.claude/wiki"
+  local wiki="examples/ExampleApp/wiki"
   if [ ! -d "$wiki" ]; then
     pass "no example wiki to lint (skipped)"
     return

@@ -88,7 +88,7 @@ If you're unsure between two levels, default to the higher one. Sandbagging seve
 
 ## Promotion to `gotchas/`
 
-When a finding is RESOLVED and the resolution was NON-OBVIOUS (i.e. would catch another engineer the next time), promote it to `.claude/wiki/gotchas/gotcha-<slug>.md`.
+When a finding is RESOLVED and the resolution was NON-OBVIOUS (i.e. would catch another engineer the next time), promote it to `wiki/gotchas/gotcha-<slug>.md`.
 
 The finding entry stays in `_findings.md` with status `✅ RESOLVED` and adds a pointer to the gotcha:
 

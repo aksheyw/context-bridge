@@ -23,7 +23,7 @@ Thumbs.db
 # Personal-only wiki notes (per spec §9.3)
 .claude/wiki/*-private.md
 
-# Obsidian vault config — created when a .claude/wiki/ is opened as an Obsidian
+# Obsidian vault config. Created when a wiki/ folder is opened as an Obsidian
 # vault (see docs/obsidian.md). Churns constantly (workspace.json); never commit.
 .obsidian/
 

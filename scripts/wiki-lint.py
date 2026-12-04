@@ -2,7 +2,7 @@
 """
 context-bridge — wiki lint (the v0.2 lint specced in skill/references/wiki-structure.md).
 
-Flag-only. Reports issues; never edits. Lints a `.claude/wiki/` tree against the
+Flag-only. Reports issues; never edits. Lints a `wiki/` tree against the
 context-bridge conventions:
 
   ERRORS  (exit 1) — unambiguous breakage:
@@ -18,7 +18,10 @@ context-bridge conventions:
 Usage:
     wiki-lint.py [WIKI_DIR] [--no-stale] [--stale-days N]
 
-WIKI_DIR defaults to `.claude/wiki` under the current directory.
+WIKI_DIR defaults to `wiki` under the current directory. That is where the wiki
+lives, at the project root. Older versions kept it in `.claude/wiki`. If `wiki` is
+missing and `.claude/wiki` exists, the script prints one line saying the wiki is in
+its old place and how to move it, then lints the old folder anyway.
 Exit: 0 = no errors (warnings allowed), 1 = errors found, 2 = usage/IO error.
 
 Stdlib only — no PyYAML — so adopters can run it with a bare python3.
@@ -33,6 +36,8 @@ import sys
 from pathlib import Path
 
 STALE_DAYS = 30
+DEFAULT_WIKI_DIR = "wiki"
+OLD_WIKI_DIR = ".claude/wiki"  # where the wiki lived before it moved to the project root
 ROOT_PREFIX = "_"  # files like _hot.md / _log.md / _findings.md / _schema.md
 
 FENCE_RE = re.compile(r"```.*?```", re.DOTALL)
@@ -183,17 +188,30 @@ def lint(wiki_dir: Path, *, check_staleness: bool, stale_days: int, today: dt.da
     return errors, warnings
 
 
+def resolve_wiki_dir(given: str | None) -> Path:
+    """Use the given path; else `wiki`; else fall back to the old `.claude/wiki` with a note."""
+    if given is not None:
+        return Path(given)
+    default, old = Path(DEFAULT_WIKI_DIR), Path(OLD_WIKI_DIR)
+    if not default.is_dir() and old.is_dir():
+        print(f"wiki-lint: the wiki is in its old place ({OLD_WIKI_DIR}). "
+              f"Move it with: mv {OLD_WIKI_DIR} {DEFAULT_WIKI_DIR}  (then update CLAUDE.md). "
+              f"Linting {OLD_WIKI_DIR} for now.")
+        return old
+    return default
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Lint a context-bridge .claude/wiki/ tree.")
-    parser.add_argument("wiki_dir", nargs="?", default=".claude/wiki",
-                        help="path to the wiki directory (default: .claude/wiki)")
+    parser = argparse.ArgumentParser(description="Lint a context-bridge wiki/ tree.")
+    parser.add_argument("wiki_dir", nargs="?", default=None,
+                        help=f"path to the wiki directory (default: {DEFAULT_WIKI_DIR})")
     parser.add_argument("--no-stale", action="store_true",
                         help="skip the stale-date check (use when linting a frozen fixture)")
     parser.add_argument("--stale-days", type=int, default=STALE_DAYS,
                         help=f"days before a root file is stale (default: {STALE_DAYS})")
     args = parser.parse_args()
 
-    wiki_dir = Path(args.wiki_dir)
+    wiki_dir = resolve_wiki_dir(args.wiki_dir)
     if not wiki_dir.is_dir():
         sys.stderr.write(f"wiki-lint: not a directory: {wiki_dir}\n")
         return 2

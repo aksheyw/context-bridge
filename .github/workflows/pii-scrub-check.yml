@@ -256,7 +256,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          WIKI="examples/ExampleApp/.claude/wiki"
+          WIKI="examples/ExampleApp/wiki"
           if [ ! -d "$WIKI" ]; then
             echo "$WIKI not found — skipping wiki-lint gate."
             exit 0

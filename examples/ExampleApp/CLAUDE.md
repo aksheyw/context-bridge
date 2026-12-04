@@ -5,7 +5,7 @@ A small personal CLI todo tool. Solo project. Built for the maintainer's own use
 ## Stack
 
 - Language: Python 3.11+
-- Storage: SQLite (single file, `~/.exampleapp/todos.db`) — see `.claude/wiki/decisions/d-2026-05-23-storage-sqlite-vs-json.md`
+- Storage: SQLite (single file, `~/.exampleapp/todos.db`) — see `wiki/decisions/d-2026-05-23-storage-sqlite-vs-json.md`
 - CLI framework: `click`
 - Tests: `pytest`
 
@@ -19,11 +19,11 @@ A small personal CLI todo tool. Solo project. Built for the maintainer's own use
 
 ## Session protocol (context-bridge)
 
-This project uses a per-session wiki at `.claude/wiki/`. Read these in order at session start:
+This project uses a per-session wiki at `wiki/`. Read these in order at session start:
 
-1. `.claude/wiki/_hot.md` — current focus + open blockers (always-on-top).
-2. `.claude/wiki/_log.md` — last session entry (top of file).
-3. `.claude/wiki/_findings.md` — open issues, severity-ordered.
+1. `wiki/_hot.md` — current focus + open blockers (always-on-top).
+2. `wiki/_log.md` — last session entry (top of file).
+3. `wiki/_findings.md` — open issues, severity-ordered.
 
 For the most recent handoff, also read `SESSION_HANDOFF_<latest-date>.md` at repo root if present.
 
