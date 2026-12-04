@@ -144,9 +144,9 @@ Full schema: [references/findings-register.md](references/findings-register.md).
 
 The wiki lives in `wiki/` at the project root. Older versions used `.claude/wiki/`.
 
-- `/cb-status` never moves anything. It reports the old place and names `/cb-init` as the command that can move it.
-- The writing commands finish their pre-flight, then show one move plan: ignore lines that keep private files hidden, relative links to fix, and CLAUDE.md paths to change. They wait for a yes.
-- If both folders exist and `.claude/wiki/` holds pages, every command stops and asks which one to keep.
+- Only `/cb-init` moves a wiki. Every other command, and the lint, reports the old place, names `/cb-init`, and writes nothing.
+- `/cb-init` shows one move plan inside its final confirmation: one ignore line per ignored file, links recomputed to the same targets, and CLAUDE.md paths. It moves with `git mv` and checks the result.
+- If both folders exist and `.claude/wiki/` holds pages, every command stops and writes nothing.
 
 `/cb-init` detects prior wikis (Karpathy `llm-wiki` or your own) and prompts:
 

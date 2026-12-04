@@ -8,28 +8,44 @@ You are running the **context-bridge `/cb-init`** command in the user's current 
 
 ## Where the wiki lives
 
-The wiki lives in `wiki/` at the project root. Older versions of context-bridge put it in `.claude/wiki/`. Check both folders before you write anything. A page is any `.md` file.
+The wiki lives in `wiki/` at the project root. Older versions of context-bridge put it in `.claude/wiki/`. Check both folders before you write anything. A page is any `.md` file. `/cb-init` is the only command that moves a wiki.
 
 - **Only `wiki/` exists:** use it.
 - **Both exist, and `.claude/wiki/` holds no page:** use `wiki/`. Mention the empty old folder. Do not touch it.
-- **Both exist, and `.claude/wiki/` holds any page:** stop. Report both folders and the page count of each. Write nothing into either folder until the user says which one to keep. Never create a fresh wiki in this case.
-- **Only `.claude/wiki/` exists:** the wiki is in its old place. Finish Step 0 and Step 1 first. Show the move plan in Step 2. Then show the move plan below. Do nothing until the user says yes. If they say no, stop.
+- **Both exist, and `.claude/wiki/` holds any page:** stop. Report both folders and the page count of each. Write nothing into either folder. Never create a fresh wiki in this case.
+- **Only `.claude/wiki/` exists:** the wiki is in its old place. Take the inventory and build the move plan in Step 1. Show the plan in Step 2, as part of the one final confirmation for the whole init. The move runs only after that final yes, as the first action of Step 3.
 - **Neither exists:** there is no wiki yet. Step 3 creates `wiki/`.
 
-### The move plan
+### Inventory (read-only, in Step 1)
 
-Show the user ONE plan with three parts:
+List every file and symlink in the old folder, without following symlinks: `find .claude/wiki \( -type f -o -type l \)`. Sort them into three groups:
 
-a. **Files git ignores today.** Run `find .claude/wiki -type f | git check-ignore --stdin -v`. It lists each ignored file and the rule that hides it. For each one, give the line to add to `.gitignore` so the file stays ignored under `wiki/`. Example: `.claude/wiki/*-private.md` needs `wiki/*-private.md`. If the project ignores all of `.claude/`, the line is `wiki/`. These lines go in BEFORE the move. Also run `git check-ignore -v wiki/_hot.md`. If it prints a rule, the project already ignores `wiki/`, and the plan must say so. In a project without git, part (a) is empty.
-b. **Relative links that leave the wiki.** List links in the moved pages that start with `../` and point outside the wiki. Each needs one fewer `../` after the move, because `wiki/` sits one folder higher than `.claude/wiki/`. A link that stays inside the wiki, such as `../_hot.md` from `decisions/`, does not change.
+- **Tracked:** the paths `git ls-files -- .claude/wiki` prints.
+- **Ignored:** pipe the list into `git check-ignore --stdin -v`. It prints each ignored path and the rule that hides it.
+- **Untracked and not ignored:** everything else.
+
+In a project without git, every file is in the third group.
+
+### The move plan (shown in Step 2)
+
+a. **Ignore lines.** Write one line per ignored file, for its new path. Example: `.claude/wiki/notes/a-private.md` needs `/wiki/notes/a-private.md`. Never write one blanket `wiki/` line. It would hide pages that are tracked or visible today. Also run `git check-ignore --no-index -v` on the new path of every file that is NOT ignored today. If an existing rule would hide one of them after the move, list it in the plan.
+b. **Relative links and symlinks that leave the wiki.** Check each relative link, and each relative symlink target, in the moved files. If it points outside `.claude/wiki/`, work out the file it points at today. Then write the new relative path to that SAME file from the new place. Example: in `.claude/wiki/topic.md`, `../rules.md` points at `.claude/rules.md`, so after the move it becomes `../.claude/rules.md`. Links that stay inside the wiki do not change.
 c. **CLAUDE.md paths.** List every `.claude/wiki/` in the project's CLAUDE.md. Each one becomes `wiki/`.
 
-After the user says yes:
+### Doing the move (first action of Step 3, only after the final yes)
 
-1. Add the ignore lines from (a).
-2. Run `mv .claude/wiki wiki`.
-3. Apply the link changes from (b) and the path changes from (c).
-4. Show `git status`. Check that no file from (a) shows up as untracked.
+1. Check again that `wiki/` does not exist. If it exists now, stop. Change nothing and report it.
+2. Add the ignore lines from (a) to the project's root `.gitignore`.
+3. Move the folder. In a git repo where `git ls-files -- .claude/wiki` lists any file, run `git mv .claude/wiki wiki`, so tracked files stay tracked as renames. Otherwise run `mv .claude/wiki wiki`.
+4. Apply the changes from (b) and (c).
+5. Verify. If any check fails, stop and report it:
+   - `wiki/` holds the same page count the old folder had.
+   - There is no `wiki/wiki/` folder.
+   - Every file that was ignored is still ignored at its new path (`git check-ignore`).
+   - Every file that was tracked is still tracked at its new path (`git ls-files`).
+6. Show `git status --untracked-files=all`.
+
+Then the rest of Step 3 runs on `wiki/`.
 
 ## Step 0 — Verify environment + locate templates
 
@@ -46,8 +62,8 @@ After the user says yes:
 Check and report ALL of the following before changing anything:
 
 1. **Slash command collisions.** List files in `~/.claude/commands/` and `<project>/.claude/commands/` matching `cb-*.md`. If any exist that are NOT from context-bridge (no `context-bridge` line in frontmatter or body), warn the user and ask whether to continue.
-2. **Existing wiki.** Use the folder that "Where the wiki lives" found: `wiki/`, or `.claude/wiki/` when only the old place exists. Count its pages. If both folders hold pages, stop as that section says. Otherwise, if a wiki is present, determine its shape. If it is in the old place, Step 2 still shows the move plan before anything else, even on a re-run.
-   - If it contains `_hot.md` AND `_findings.md` AND a `context-bridge` marker line — treat as already initialised; jump to Step 5 (idempotent re-run).
+2. **Existing wiki.** Use the folder that "Where the wiki lives" found: `wiki/`, or `.claude/wiki/` when only the old place exists. Count its pages. If both folders hold pages, stop as that section says. If the wiki is in the old place, take the inventory and build the move plan now (read-only). Then, if a wiki is present, determine its shape.
+   - If it contains `_hot.md` AND `_findings.md` AND a `context-bridge` marker line — treat as already initialised. If the wiki is in the old place, go through Step 2 and the move in Step 3 first. Then jump to Step 5 (idempotent re-run).
    - If it contains [Karpathy LLMwiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)-style files (`_log.md` + `_schema.md`) but no `_hot.md` — offer migration (Step 3, "existing-wiki path").
    - Anything else — offer migration (Step 3, "existing-wiki path").
 3. **Existing `CLAUDE.md`.** Note whether it exists. If yes, search it for the marker `<!-- context-bridge:begin -->`. If marker found — already initialised in CLAUDE.md (Step 4 will skip append).
@@ -71,7 +87,7 @@ context-bridge /cb-init pre-flight
 Ask the user to confirm proceeding. Phrase based on the pre-flight result:
 
 - **Both folders hold pages:** stop. Report both with their page counts. Ask which one to keep. Ask nothing else.
-- **Wiki only in `.claude/wiki/`:** show the move plan from "Where the wiki lives". In the same message, say what comes after the move, based on the shape from Step 1. If the user says no to the move, stop. Nothing has changed.
+- **Wiki only in `.claude/wiki/`:** show the inventory (the three groups) and the move plan. In the same message, ask the question for the wiki's shape from the bullets below. This one answer is the final confirmation for the whole init, move included. If the user says no, or chooses refuse, nothing moves and nothing changes.
 - **Greenfield (no `wiki/`, no `.claude/wiki/`, no CLAUDE.md marker):** "Scaffold `wiki/` and append the context-bridge section to CLAUDE.md. Proceed?"
 - **Idempotent re-run (cb marker present):** "Wiki is already initialised. Re-running is safe but no-op for existing files. Proceed?"
 - **Migration needed:** "Existing wiki found. Choose: (1) **migrate** — add `_hot.md` + `_findings.md`, preserve existing files; (2) **adopt as-is** — record current shape in `_schema.md`, no new files; (3) **refuse** — abort." Name every file each choice will create. If the wiki has no `_schema.md`, list it as a file both migrate and adopt will create from the template.
@@ -79,6 +95,10 @@ Ask the user to confirm proceeding. Phrase based on the pre-flight result:
 Wait for the user's answer. Do not proceed without it.
 
 ## Step 3 — Scaffold the wiki
+
+If the user chose **refuse**, stop now. Print "Aborted. No files changed." Nothing moves.
+
+If the wiki is in the old place, do the move first, as "Doing the move" describes. Continue below only if every check there passed.
 
 Greenfield path:
 
@@ -98,7 +118,7 @@ Existing-wiki path (when Step 1 detected a prior wiki):
 - Never rewrite an existing `_log.md`, and never change its format.
 - If user chose **migrate**: scaffold `_hot.md` + `_findings.md` only if absent. If `_schema.md` is absent, create it from the template first. Then update `_schema.md` to note both the prior convention (e.g. [Karpathy LLMwiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)) and the context-bridge additions. Also write `wiki/.gitignore` (`.obsidian/`) if absent — same skip-if-exists rule.
 - If user chose **adopt as-is**: write `_schema.md` only, from the template, and only if absent. No other wiki files (the `.obsidian/` guardrail `.gitignore` is still written in Step 5 — it's infrastructure, not wiki content).
-- If user chose **refuse**: stop here. Print "Aborted. No files changed." If the wiki was moved earlier in this run, print "Aborted. The wiki was moved to `wiki/` as you approved. Nothing else changed." instead.
+- If user chose **refuse**: the top of this step already stopped. Nothing was moved or written.
 
 ## Step 4 — Append CLAUDE.md marked section
 

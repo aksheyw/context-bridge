@@ -26,19 +26,26 @@ Detection is non-destructive — no files are read into memory beyond filename l
 
 Older versions of context-bridge kept the wiki in `.claude/wiki/`. It now lives in `wiki/` at the project root. A hidden dot-folder is harder to find, and Obsidian can open `wiki/` directly. A page below means any `.md` file.
 
-**`/cb-status` never moves anything.** It reports the old place, names `/cb-init` as the command that can move it, and reads the wiki where it is. `scripts/wiki-lint.py` also lints the old folder in place.
+**Only `/cb-init` moves a wiki.** `/cb-status`, `/cb-ingest`, `/cb-save-sync` and `/cb-handoff` report the old place, name `/cb-init`, and write nothing. `/cb-status` still prints its summary from the old folder. `scripts/wiki-lint.py` lints the old folder in place.
 
-**The writing commands** (`/cb-init`, `/cb-ingest`, `/cb-save-sync`, `/cb-handoff`) act when `wiki/` does not exist but `.claude/wiki/` does. They finish their normal pre-flight first. Then they show ONE move plan with three parts:
+**What `/cb-init` does.** In its read-only pre-flight, it lists every file and symlink under `.claude/wiki/` in three groups: tracked (`git ls-files`), ignored (`git check-ignore`), and untracked but not ignored. Then it builds ONE move plan:
 
-1. **Files git ignores today.** Each file in `.claude/wiki/` that `git check-ignore` reports, with the rule that hides it, and the `.gitignore` line that keeps it hidden under `wiki/`. Example: `.claude/wiki/*-private.md` needs `wiki/*-private.md`. These lines are added BEFORE the move, so a private note never shows up as an untracked file.
-2. **Relative links that leave the wiki.** Links in moved pages that start with `../` and point outside the wiki. Each needs one fewer `../`, because `wiki/` sits one folder higher. Links that stay inside the wiki do not change.
+1. **Ignore lines.** One line per file that git ignores today, written for its new path. Example: `.claude/wiki/notes/a-private.md` needs `/wiki/notes/a-private.md`. Never one blanket `wiki/` line, because that would hide pages that are tracked or visible today. These lines are added BEFORE the move, so a private note never shows up as an untracked file.
+2. **Links and symlinks that leave the wiki.** Each one is recomputed to point at the SAME file from the new place. Example: in `.claude/wiki/topic.md`, `../rules.md` points at `.claude/rules.md`, so it becomes `../.claude/rules.md`. Links that stay inside the wiki do not change.
 3. **CLAUDE.md paths.** Every `.claude/wiki/` in the project's CLAUDE.md, which becomes `wiki/`.
 
-The command does nothing until you say yes. If you say no, it stops. After a yes, it adds the ignore lines, runs `mv .claude/wiki wiki`, fixes the links and the CLAUDE.md paths, and shows `git status`.
+The plan is part of `/cb-init`'s one final confirmation. Nothing moves before your final yes. If you refuse, nothing moves. After a yes, `/cb-init`:
 
-**If both folders exist and `.claude/wiki/` holds any page,** every command stops. It reports both folders with their page counts. It writes nothing into either folder until you say which one to keep. It never creates a fresh wiki in this case. If `.claude/wiki/` holds no page, the commands use `wiki/` and leave the old folder alone.
+1. checks again that `wiki/` does not exist, and stops if it does;
+2. adds the ignore lines;
+3. runs `git mv .claude/wiki wiki` in a git repo with tracked wiki files (so they stay tracked as renames), or plain `mv` otherwise;
+4. applies the link and CLAUDE.md changes;
+5. checks the same page count, no `wiki/wiki/` folder, every ignored file still ignored, and every tracked file still tracked;
+6. shows `git status --untracked-files=all`.
 
-You can also move it by hand. Follow the same three parts, in the same order.
+**If both folders exist and `.claude/wiki/` holds any page,** every command stops. It reports both folders with their page counts and writes nothing into either. It never creates a fresh wiki in this case. The lint, run with no path, prints both counts and exits 1 until you pass one path. If `.claude/wiki/` holds no page, the commands use `wiki/` and leave the old folder alone.
+
+You can also move it by hand. Follow the same steps, in the same order.
 
 ---
 

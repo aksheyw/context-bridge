@@ -272,6 +272,15 @@ jobs:
           printf -- '---\ntitle: Findings\nupdated: 2026-01-01\n---\n\n<!--\n## F1 - example\n-->\n\n## F1 - real finding\n' > "$TMP/_findings.md"
           python3 scripts/wiki-lint.py "$TMP" --no-stale
           rm -rf "$TMP"
+          # Fences are stripped before comments: a fenced "<!--" must not hide a later broken link.
+          OUT="$(python3 scripts/wiki-lint.py scripts/lint-fixtures/fence-comment --no-stale 2>&1 || true)"
+          if ! printf '%s' "$OUT" | grep -q 'missing-page'; then
+            echo "$OUT"
+            echo "::error::a broken link after a fenced '<!--' was hidden"
+            exit 1
+          fi
+          # A "## F1" inside a tilde fence is code, not a finding.
+          python3 scripts/wiki-lint.py scripts/lint-fixtures/tilde-finding --no-stale
           echo "Wiki-lint gate OK."
 
       - name: Install shellcheck (macOS only — ubuntu has it pre-installed)

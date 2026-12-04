@@ -8,7 +8,7 @@ You are running the context-bridge `/cb-status` command. Print a tight 5-bullet 
 
 ## Where the wiki lives
 
-This command is read-only. It never moves, creates or edits anything, and that includes the wiki folder.
+This command is read-only. It never moves, creates or edits anything, and that includes the wiki folder. Only `/cb-init` ever moves a wiki.
 
 The wiki lives in `wiki/` at the project root. Older versions of context-bridge put it in `.claude/wiki/`. A page is any `.md` file.
 

@@ -10,28 +10,13 @@ This command is normally invoked by `/cb-save-sync` step 10. It can also run sta
 
 ## Where the wiki lives
 
-The wiki lives in `wiki/` at the project root. Older versions of context-bridge put it in `.claude/wiki/`. Check both folders before you write anything. A page is any `.md` file.
+The wiki lives in `wiki/` at the project root. Older versions of context-bridge put it in `.claude/wiki/`. Check both folders before you write anything. A page is any `.md` file. Only `/cb-init` ever moves a wiki. This command never does.
 
 - **Only `wiki/` exists:** use it.
 - **Both exist, and `.claude/wiki/` holds no page:** use `wiki/`. Mention the empty old folder. Do not touch it.
-- **Both exist, and `.claude/wiki/` holds any page:** stop. Report both folders and the page count of each. Write nothing into either folder until the user says which one to keep. Never create a fresh wiki in this case.
-- **Only `.claude/wiki/` exists:** the wiki is in its old place. Finish Step 1 first, reading from `.claude/wiki/`. Show the move plan before Step 2. If the move happens, the handoff names `wiki/` paths. Then show the move plan below. Do nothing until the user says yes. If they say no, stop.
+- **Both exist, and `.claude/wiki/` holds any page:** stop. Report both folders and the page count of each. Write nothing. The user must first choose which one to keep.
+- **Only `.claude/wiki/` exists:** stop before writing anything. Say: "Your wiki is in the old place, `.claude/wiki/`. Run `/cb-init` to see a plan for moving it to `wiki/`. Then run this command again."
 - **Neither exists:** carry on. The handoff will be thin, and that is honest.
-
-### The move plan
-
-Show the user ONE plan with three parts:
-
-a. **Files git ignores today.** Run `find .claude/wiki -type f | git check-ignore --stdin -v`. It lists each ignored file and the rule that hides it. For each one, give the line to add to `.gitignore` so the file stays ignored under `wiki/`. Example: `.claude/wiki/*-private.md` needs `wiki/*-private.md`. If the project ignores all of `.claude/`, the line is `wiki/`. These lines go in BEFORE the move. Also run `git check-ignore -v wiki/_hot.md`. If it prints a rule, the project already ignores `wiki/`, and the plan must say so. In a project without git, part (a) is empty.
-b. **Relative links that leave the wiki.** List links in the moved pages that start with `../` and point outside the wiki. Each needs one fewer `../` after the move, because `wiki/` sits one folder higher than `.claude/wiki/`. A link that stays inside the wiki, such as `../_hot.md` from `decisions/`, does not change.
-c. **CLAUDE.md paths.** List every `.claude/wiki/` in the project's CLAUDE.md. Each one becomes `wiki/`.
-
-After the user says yes:
-
-1. Add the ignore lines from (a).
-2. Run `mv .claude/wiki wiki`.
-3. Apply the link changes from (b) and the path changes from (c).
-4. Show `git status`. Check that no file from (a) shows up as untracked.
 
 ## Step 1 — Read project state
 

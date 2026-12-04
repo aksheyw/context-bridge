@@ -22,9 +22,12 @@ WIKI_DIR defaults to `wiki` under the current directory. That is where the wiki
 lives, at the project root. Older versions kept it in `.claude/wiki`. If `wiki` is
 not a folder and `.claude/wiki` is, the script prints one line saying the wiki is in
 its old place (or that a file named `wiki` blocks the move), then lints the old
-folder in place. It never moves anything. Finding IDs and [[links]] are read from
-visible text only: HTML comments and code are skipped.
-Exit: 0 = no errors (warnings allowed), 1 = errors found, 2 = usage/IO error.
+folder in place. If both are folders and `.claude/wiki` holds pages, it prints
+both page counts and exits 1: pass one path to choose. It never moves anything.
+Finding IDs and [[links]] are read from visible text only: fenced code (backticks
+or tildes) is removed first, then HTML comments, then inline code.
+Exit: 0 = no errors (warnings allowed), 1 = errors found or both wiki folders
+hold pages, 2 = usage/IO error.
 
 Stdlib only — no PyYAML — so adopters can run it with a bare python3.
 """
@@ -42,7 +45,8 @@ DEFAULT_WIKI_DIR = "wiki"
 OLD_WIKI_DIR = ".claude/wiki"  # where the wiki lived before it moved to the project root
 ROOT_PREFIX = "_"  # files like _hot.md / _log.md / _findings.md / _schema.md
 
-FENCE_RE = re.compile(r"```.*?```", re.DOTALL)
+FENCE_OPEN_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+FENCE_CLOSE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*$")
 INLINE_CODE_RE = re.compile(r"`[^`]*`")
 HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 MAX_GAPS_SHOWN = 20
@@ -52,14 +56,41 @@ FINDING_ID_RE = re.compile(r"^##\s+F(\d+)\b", re.MULTILINE)
 
 # --- small helpers -----------------------------------------------------------
 
-def strip_code(text: str) -> str:
-    """Remove HTML comments, fenced blocks and inline code.
+def strip_fences(text: str) -> str:
+    """Blank out fenced code blocks, line by line.
 
-    Hidden or documented examples (a template's commented-out `## F1`, a [[link]]
-    in a code block) must not count as real findings or links.
+    A fence is 3 or more backticks or tildes. It closes only on a line holding a
+    fence of the same character that is at least as long. An unclosed fence runs
+    to the end of the page, as in CommonMark.
     """
-    text = HTML_COMMENT_RE.sub("", text)
-    return INLINE_CODE_RE.sub("", FENCE_RE.sub("", text))
+    kept: list[str] = []
+    fence: tuple[str, int] | None = None
+    for line in text.split("\n"):
+        if fence is None:
+            opened = FENCE_OPEN_RE.match(line)
+            if opened:
+                marker = opened.group(1)
+                fence = (marker[0], len(marker))
+                kept.append("")
+            else:
+                kept.append(line)
+            continue
+        closed = FENCE_CLOSE_RE.match(line)
+        if closed and closed.group(1)[0] == fence[0] and len(closed.group(1)) >= fence[1]:
+            fence = None
+        kept.append("")
+    return "\n".join(kept)
+
+
+def visible_text(text: str) -> str:
+    """The text a reader sees: no fenced code, no HTML comments, no inline code.
+
+    Fences go first, so a literal `<!--` inside a code block cannot hide text
+    after the block. Hidden or documented examples (a template's commented-out
+    `## F1`, a [[link]] in a code block) must not count as real findings or links.
+    """
+    text = HTML_COMMENT_RE.sub("", strip_fences(text))
+    return INLINE_CODE_RE.sub("", text)
 
 
 def parse_frontmatter(text: str) -> dict[str, str] | None:
@@ -107,7 +138,7 @@ def check_frontmatter(page: Path, fm: dict[str, str] | None) -> list[str]:
 
 def check_broken_links(page: Path, body: str, stems: set[str]) -> list[str]:
     errors = []
-    for raw in WIKILINK_RE.findall(strip_code(body)):
+    for raw in WIKILINK_RE.findall(visible_text(body)):
         target = link_target(raw)
         if target and target not in stems:
             errors.append(f"{page.name}: broken [[link]] → [[{target}]] (no such page)")
@@ -119,7 +150,7 @@ def check_finding_ids(wiki_dir: Path) -> tuple[list[str], list[str]]:
     findings = wiki_dir / "_findings.md"
     if not findings.exists():
         return [], []
-    visible = strip_code(findings.read_text(encoding="utf-8"))
+    visible = visible_text(findings.read_text(encoding="utf-8"))
     ids = [int(n) for n in FINDING_ID_RE.findall(visible)]
     if not ids:
         return [], []
@@ -214,11 +245,12 @@ def count_pages(folder: Path) -> int:
     return sum(1 for p in folder.rglob("*.md") if p.is_file())
 
 
-def resolve_wiki_dir(given: str | None) -> Path:
+def resolve_wiki_dir(given: str | None) -> Path | None:
     """Pick the folder to lint. Read-only: this never moves or writes anything.
 
     An explicit path always wins. Otherwise use `wiki`. If `wiki` is not a folder
-    and `.claude/wiki` is, lint the old folder in place and say why.
+    and `.claude/wiki` is, lint the old folder in place and say why. If both are
+    folders and the old one holds pages, return None: the user must pick one.
     """
     if given is not None:
         return Path(given)
@@ -226,8 +258,9 @@ def resolve_wiki_dir(given: str | None) -> Path:
     if default.is_dir():
         if old.is_dir() and count_pages(old) > 0:
             print(f"wiki-lint: both {DEFAULT_WIKI_DIR} ({count_pages(default)} pages) and "
-                  f"{OLD_WIKI_DIR} ({count_pages(old)} pages) exist. Linting {DEFAULT_WIKI_DIR}. "
-                  f"Pass a path to lint the other one.")
+                  f"{OLD_WIKI_DIR} ({count_pages(old)} pages) exist. Pass one path to choose "
+                  f"which to lint, for example: wiki-lint.py {DEFAULT_WIKI_DIR}")
+            return None
         return default
     if not old.is_dir():
         return default
@@ -252,6 +285,8 @@ def main() -> int:
     args = parser.parse_args()
 
     wiki_dir = resolve_wiki_dir(args.wiki_dir)
+    if wiki_dir is None:
+        return 1
     if not wiki_dir.is_dir():
         sys.stderr.write(f"wiki-lint: not a directory: {wiki_dir}\n")
         return 2

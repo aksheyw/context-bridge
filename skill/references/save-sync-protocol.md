@@ -93,7 +93,7 @@ The protocol is rigid. The command implements the rigidity; the user-gates (step
 
 ### Step 7 — Bump `_hot.md` + append `_log.md`
 
-**Action.** Update `_hot.md` (current phase, top tasks, blockers, risks; cap ~50 lines). Prepend a new entry to `_log.md` (newest at top).
+**Action.** Update `_hot.md` (current phase, top tasks, blockers, risks; cap ~50 lines). Add a new entry to `_log.md` in the file's existing order and format (the shipped template is newest at top).
 
 **Why.** `_hot.md` is what the NEXT session reads first. `_log.md` is the audit trail. Both must update every session or the warm-resume guarantee breaks.
 

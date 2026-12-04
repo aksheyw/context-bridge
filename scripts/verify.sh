@@ -280,6 +280,21 @@ gate_8_wiki_lint() {
     fail "Gate 8: a finding inside an HTML comment was counted"
   fi
   rm -rf "$tmp"
+  # Fences are stripped before comments: a fenced "<!--" must not hide a later broken link.
+  out="$(python3 scripts/wiki-lint.py scripts/lint-fixtures/fence-comment --no-stale 2>&1)"
+  if printf '%s' "$out" | grep -q 'missing-page'; then
+    pass "a fenced '<!--' does not hide a later broken link"
+  else
+    echo "$out" | sed 's/^/    /'
+    fail "Gate 8: a broken link after a fenced '<!--' was hidden"
+  fi
+  # A "## F1" inside a tilde fence is code, not a finding.
+  if out="$(python3 scripts/wiki-lint.py scripts/lint-fixtures/tilde-finding --no-stale 2>&1)"; then
+    pass "a finding inside a tilde fence is ignored"
+  else
+    echo "$out" | sed 's/^/    /'
+    fail "Gate 8: a finding inside a tilde fence was counted"
+  fi
 }
 
 # ----------------------------------------------------------------------

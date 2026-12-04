@@ -58,7 +58,7 @@ Yes. The wiki is plain markdown with `[[wiki-links]]`, so `wiki/` opens directly
 
 ### What if my wiki is still in `.claude/wiki/`?
 
-Older versions of context-bridge kept the wiki there. `/cb-status` reports it and changes nothing. The other commands show a move plan first: ignore lines that keep private notes hidden, links to fix, and CLAUDE.md paths to change. They do nothing until you say yes. If both `wiki/` and `.claude/wiki/` hold pages, they stop and ask which one to keep. Details: [`migration-from-existing.md`](../skill/references/migration-from-existing.md).
+Older versions of context-bridge kept the wiki there. Only `/cb-init` moves it. The other commands report the old place and write nothing. `/cb-init` shows a move plan inside its final confirmation: ignore lines that keep private notes hidden, links to fix, and CLAUDE.md paths to change. Nothing moves until you say yes. If both `wiki/` and `.claude/wiki/` hold pages, every command stops and writes nothing. Details: [`migration-from-existing.md`](../skill/references/migration-from-existing.md).
 
 ---
 
