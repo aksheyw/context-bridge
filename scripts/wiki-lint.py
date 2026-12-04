@@ -20,8 +20,10 @@ Usage:
 
 WIKI_DIR defaults to `wiki` under the current directory. That is where the wiki
 lives, at the project root. Older versions kept it in `.claude/wiki`. If `wiki` is
-missing and `.claude/wiki` exists, the script prints one line saying the wiki is in
-its old place and how to move it, then lints the old folder anyway.
+not a folder and `.claude/wiki` is, the script prints one line saying the wiki is in
+its old place (or that a file named `wiki` blocks the move), then lints the old
+folder in place. It never moves anything. Finding IDs and [[links]] are read from
+visible text only: HTML comments and code are skipped.
 Exit: 0 = no errors (warnings allowed), 1 = errors found, 2 = usage/IO error.
 
 Stdlib only — no PyYAML — so adopters can run it with a bare python3.
@@ -42,6 +44,8 @@ ROOT_PREFIX = "_"  # files like _hot.md / _log.md / _findings.md / _schema.md
 
 FENCE_RE = re.compile(r"```.*?```", re.DOTALL)
 INLINE_CODE_RE = re.compile(r"`[^`]*`")
+HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
+MAX_GAPS_SHOWN = 20
 WIKILINK_RE = re.compile(r"\[\[([^\]]+)\]\]")
 FINDING_ID_RE = re.compile(r"^##\s+F(\d+)\b", re.MULTILINE)
 
@@ -49,7 +53,12 @@ FINDING_ID_RE = re.compile(r"^##\s+F(\d+)\b", re.MULTILINE)
 # --- small helpers -----------------------------------------------------------
 
 def strip_code(text: str) -> str:
-    """Remove fenced blocks + inline code so documented [[examples]] don't count."""
+    """Remove HTML comments, fenced blocks and inline code.
+
+    Hidden or documented examples (a template's commented-out `## F1`, a [[link]]
+    in a code block) must not count as real findings or links.
+    """
+    text = HTML_COMMENT_RE.sub("", text)
     return INLINE_CODE_RE.sub("", FENCE_RE.sub("", text))
 
 
@@ -110,7 +119,8 @@ def check_finding_ids(wiki_dir: Path) -> tuple[list[str], list[str]]:
     findings = wiki_dir / "_findings.md"
     if not findings.exists():
         return [], []
-    ids = [int(n) for n in FINDING_ID_RE.findall(findings.read_text(encoding="utf-8"))]
+    visible = strip_code(findings.read_text(encoding="utf-8"))
+    ids = [int(n) for n in FINDING_ID_RE.findall(visible)]
     if not ids:
         return [], []
     errors, warnings = [], []
@@ -123,15 +133,27 @@ def check_finding_ids(wiki_dir: Path) -> tuple[list[str], list[str]]:
             errors.append(f"_findings.md: finding ID F{fid} is out of order (after F{prev})")
         seen.add(fid)
         prev = fid
-    ordered = sorted(seen)
-    expected = set(range(ordered[0], ordered[-1] + 1))
-    missing = sorted(expected - seen)
-    if missing:
-        warnings.append(
-            "_findings.md: gap in finding-ID sequence — missing "
-            + ", ".join(f"F{m}" for m in missing)
-        )
+    gaps = finding_gaps(sorted(seen))
+    if gaps:
+        warnings.append("_findings.md: gap in finding-ID sequence, missing " + ", ".join(gaps))
     return errors, warnings
+
+
+def finding_gaps(ordered: list[int]) -> list[str]:
+    """Gaps between adjacent sorted IDs, as `F5` or `F5-F9`. At most MAX_GAPS_SHOWN entries.
+
+    Never builds the full ID range, so a typo like F1000000000 stays cheap.
+    """
+    gaps: list[str] = []
+    for low, high in zip(ordered, ordered[1:]):
+        if high - low < 2:
+            continue
+        if len(gaps) == MAX_GAPS_SHOWN:
+            gaps.append("and more")
+            break
+        first, last = low + 1, high - 1
+        gaps.append(f"F{first}" if first == last else f"F{first}-F{last}")
+    return gaps
 
 
 def check_stale(page: Path, fm: dict[str, str], today: dt.date, stale_days: int) -> list[str]:
@@ -188,17 +210,35 @@ def lint(wiki_dir: Path, *, check_staleness: bool, stale_days: int, today: dt.da
     return errors, warnings
 
 
+def count_pages(folder: Path) -> int:
+    return sum(1 for p in folder.rglob("*.md") if p.is_file())
+
+
 def resolve_wiki_dir(given: str | None) -> Path:
-    """Use the given path; else `wiki`; else fall back to the old `.claude/wiki` with a note."""
+    """Pick the folder to lint. Read-only: this never moves or writes anything.
+
+    An explicit path always wins. Otherwise use `wiki`. If `wiki` is not a folder
+    and `.claude/wiki` is, lint the old folder in place and say why.
+    """
     if given is not None:
         return Path(given)
     default, old = Path(DEFAULT_WIKI_DIR), Path(OLD_WIKI_DIR)
-    if not default.is_dir() and old.is_dir():
+    if default.is_dir():
+        if old.is_dir() and count_pages(old) > 0:
+            print(f"wiki-lint: both {DEFAULT_WIKI_DIR} ({count_pages(default)} pages) and "
+                  f"{OLD_WIKI_DIR} ({count_pages(old)} pages) exist. Linting {DEFAULT_WIKI_DIR}. "
+                  f"Pass a path to lint the other one.")
+        return default
+    if not old.is_dir():
+        return default
+    if default.exists():
+        print(f"wiki-lint: {DEFAULT_WIKI_DIR} exists but is not a folder, so the wiki in "
+              f"{OLD_WIKI_DIR} cannot be moved there. Linting {OLD_WIKI_DIR} in place.")
+    else:
         print(f"wiki-lint: the wiki is in its old place ({OLD_WIKI_DIR}). "
-              f"Move it with: mv {OLD_WIKI_DIR} {DEFAULT_WIKI_DIR}  (then update CLAUDE.md). "
-              f"Linting {OLD_WIKI_DIR} for now.")
-        return old
-    return default
+              f"Run /cb-init to see a plan for moving it to {DEFAULT_WIKI_DIR}. "
+              f"Linting {OLD_WIKI_DIR} in place.")
+    return old
 
 
 def main() -> int:

@@ -24,18 +24,21 @@ Detection is non-destructive — no files are read into memory beyond filename l
 
 ## Moving from .claude/wiki/ (before this version)
 
-Older versions of context-bridge kept the wiki in `.claude/wiki/`. It now lives in `wiki/` at the project root. A hidden dot-folder is harder to find, and Obsidian can open `wiki/` directly.
+Older versions of context-bridge kept the wiki in `.claude/wiki/`. It now lives in `wiki/` at the project root. A hidden dot-folder is harder to find, and Obsidian can open `wiki/` directly. A page below means any `.md` file.
 
-Every `/cb-*` command checks for this first. If `wiki/` does not exist but `.claude/wiki/` does:
+**`/cb-status` never moves anything.** It reports the old place, names `/cb-init` as the command that can move it, and reads the wiki where it is. `scripts/wiki-lint.py` also lints the old folder in place.
 
-1. The command says the wiki is in its old place.
-2. It offers to run `mv .claude/wiki wiki`.
-3. It offers to change every `.claude/wiki/` in the project's CLAUDE.md to `wiki/`.
-4. It does nothing until you say yes. If you say no, it stops.
+**The writing commands** (`/cb-init`, `/cb-ingest`, `/cb-save-sync`, `/cb-handoff`) act when `wiki/` does not exist but `.claude/wiki/` does. They finish their normal pre-flight first. Then they show ONE move plan with three parts:
 
-You can also do it by hand. Run `mv .claude/wiki wiki`, then update the paths in CLAUDE.md. Your files and links stay the same. Only the folder moves.
+1. **Files git ignores today.** Each file in `.claude/wiki/` that `git check-ignore` reports, with the rule that hides it, and the `.gitignore` line that keeps it hidden under `wiki/`. Example: `.claude/wiki/*-private.md` needs `wiki/*-private.md`. These lines are added BEFORE the move, so a private note never shows up as an untracked file.
+2. **Relative links that leave the wiki.** Links in moved pages that start with `../` and point outside the wiki. Each needs one fewer `../`, because `wiki/` sits one folder higher. Links that stay inside the wiki do not change.
+3. **CLAUDE.md paths.** Every `.claude/wiki/` in the project's CLAUDE.md, which becomes `wiki/`.
 
-If both folders exist, the commands use `wiki/` and leave `.claude/wiki/` alone.
+The command does nothing until you say yes. If you say no, it stops. After a yes, it adds the ignore lines, runs `mv .claude/wiki wiki`, fixes the links and the CLAUDE.md paths, and shows `git status`.
+
+**If both folders exist and `.claude/wiki/` holds any page,** every command stops. It reports both folders with their page counts. It writes nothing into either folder until you say which one to keep. It never creates a fresh wiki in this case. If `.claude/wiki/` holds no page, the commands use `wiki/` and leave the old folder alone.
+
+You can also move it by hand. Follow the same three parts, in the same order.
 
 ---
 

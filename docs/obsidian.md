@@ -12,7 +12,7 @@ In Obsidian: **Open folder as vault**, then select `<your-project>/wiki/`.
 
 Opening the `wiki/` folder keeps the vault to wiki pages only. You can open the whole project root instead. Then Obsidian also lists your code and other files, and it writes its `.obsidian/` folder at the project root. Add `.obsidian/` to the project's own `.gitignore` if you do this.
 
-> **Wiki still in `.claude/wiki/`?** Older versions of context-bridge kept it there, and Obsidian hides dot-folders. Move it first: run any `/cb-*` command and say yes when it offers, or run `mv .claude/wiki wiki` yourself. See [`migration-from-existing.md`](../skill/references/migration-from-existing.md).
+> **Wiki still in `.claude/wiki/`?** Older versions of context-bridge kept it there, and Obsidian hides dot-folders. Move it first: run `/cb-init` and approve its move plan. See [`migration-from-existing.md`](../skill/references/migration-from-existing.md).
 
 ## What works out of the box
 

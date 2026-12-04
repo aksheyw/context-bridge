@@ -142,7 +142,11 @@ Full schema: [references/findings-register.md](references/findings-register.md).
 
 ## Migration from an existing wiki
 
-The wiki lives in `wiki/` at the project root. Older versions used `.claude/wiki/`. If only `.claude/wiki/` exists, every command offers to run `mv .claude/wiki wiki` and to update CLAUDE.md, then waits for a yes.
+The wiki lives in `wiki/` at the project root. Older versions used `.claude/wiki/`.
+
+- `/cb-status` never moves anything. It reports the old place and names `/cb-init` as the command that can move it.
+- The writing commands finish their pre-flight, then show one move plan: ignore lines that keep private files hidden, relative links to fix, and CLAUDE.md paths to change. They wait for a yes.
+- If both folders exist and `.claude/wiki/` holds pages, every command stops and asks which one to keep.
 
 `/cb-init` detects prior wikis (Karpathy `llm-wiki` or your own) and prompts:
 

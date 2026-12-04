@@ -253,7 +253,11 @@ gate_8_wiki_lint() {
   fi
   local wiki="examples/ExampleApp/wiki"
   if [ ! -d "$wiki" ]; then
-    pass "no example wiki to lint (skipped)"
+    if [ -d "examples/ExampleApp/.claude/wiki" ]; then
+      fail "Gate 8: $wiki is missing; the fixture is still in the old place, examples/ExampleApp/.claude/wiki. Move it to $wiki."
+    else
+      fail "Gate 8: $wiki is missing"
+    fi
     return
   fi
   local out
@@ -264,6 +268,18 @@ gate_8_wiki_lint() {
     echo "$out" | sed 's/^/    /'
     fail "Gate 8: wiki lint reported errors"
   fi
+  # A finding inside an HTML comment (the template's hidden example "## F1") must not
+  # count. One real "## F1" next to it must lint clean, not as a duplicate.
+  local tmp
+  tmp="$(mktemp -d)"
+  printf -- '---\ntitle: Findings\nupdated: 2026-01-01\n---\n\n<!--\n## F1 - example\n-->\n\n## F1 - real finding\n' > "$tmp/_findings.md"
+  if out="$(python3 scripts/wiki-lint.py "$tmp" --no-stale 2>&1)"; then
+    pass "hidden example finding in an HTML comment is ignored"
+  else
+    echo "$out" | sed 's/^/    /'
+    fail "Gate 8: a finding inside an HTML comment was counted"
+  fi
+  rm -rf "$tmp"
 }
 
 # ----------------------------------------------------------------------
