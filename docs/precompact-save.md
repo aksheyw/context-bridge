@@ -10,11 +10,7 @@ The [precompact-save](https://github.com/aksheyw/claude-code-precompact-save) ho
 ## How it fits context-bridge
 
 - `/cb-save-sync` step 6 reads `wiki/_inbox/` first. Each note is a list of claims. You approve, edit or skip each one, like any other wiki candidate. Then the note is deleted.
-- Step 2 never stages `wiki/_inbox/`. To be safe, also add this line to your project's `.gitignore`:
-
-  ```
-  wiki/_inbox/
-  ```
+- Step 2 never stages `wiki/_inbox/`. The hook also puts a `.gitignore` inside `_inbox/`, so git ignores the notes.
 
 - `scripts/wiki-lint.py` skips `_inbox/`, because its notes are not wiki pages yet.
 
