@@ -47,7 +47,8 @@ If clean, print `step 0 ✅ clean` and continue.
 
 1. Show the user `git status` + `git diff --stat`.
 2. Ask: "Stage which files? (default: list each modified file you want; never `-A`)"
-3. Use `git add <files>` with the specific list. Never `git add -A` or `git add .` — those risk pulling in `.cb-scrub-list`, `.env`, etc.4. Draft a conventional commit message: `<type>: <description>` where type is `feat / fix / refactor / docs / test / chore / perf / ci`.
+3. Use `git add <files>` with the specific list. Never `git add -A` or `git add .` — those risk pulling in `.cb-scrub-list`, `.env`, etc.
+4. Draft a conventional commit message: `<type>: <description>` where type is `feat / fix / refactor / docs / test / chore / perf / ci`.
 5. Show the draft. User approves or edits. Commit with the approved message.
 
 ## Step 3 — Push docs (`.md` only) to remote
@@ -67,7 +68,7 @@ If the project declares a docs-lint command (e.g. `make docs-lint`, a `lint:docs
 
 ## Step 6 — Wiki sync (USER-GATED, per-item approval)
 
-0. **Precompact notes first.** If `_local/precompact-notes/` holds notes (written by the optional precompact-save hook before each compaction, see `docs/precompact-save.md`), read them oldest first. Each bullet is a claim from an earlier part of this session that compaction removed from memory. Check each against the code, git or the user before using it. Treat the ones that hold as candidates below. Delete a note only after the user has approved, edited or skipped every claim in it. If the folder is empty or missing, skip this.
+0. **Precompact notes first.** If `_local/precompact-notes/` holds notes (written by the optional precompact-save hook as each compaction begins, see `docs/precompact-save.md`), read them oldest first. They can come from this session or earlier ones. Each bullet is a claim from a part of a chat that compaction removed from memory. Check each against the code, git or the user before using it. Treat the ones that hold as candidates below. Delete a note only after every claim in it is either written to the wiki (step 5 below) or explicitly skipped by the user. If the folder is empty or missing, skip this.
 1. Re-read this session's user messages + your responses (in conversation memory).
 2. Scan for candidates:
    - Bugs with non-obvious root causes → propose `gotchas/gotcha-<slug>.md`.

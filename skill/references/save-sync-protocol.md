@@ -83,7 +83,7 @@ The protocol is rigid. The command implements the rigidity; the user-gates (step
 
 ### Step 6 — Wiki sync (USER-GATED, per-item approval)
 
-**Action.** Scan this session's conversation for wiki-worthy candidates: non-obvious bug roots, architectural decisions, drift between code and docs, gotchas in external tools. For EACH candidate, propose a specific file + content + one-line rationale.
+**Action.** First, if `_local/precompact-notes/` holds notes from the optional precompact-save hook, read them oldest first and treat each checked claim as a candidate; delete a note only after every claim in it is written or skipped. Then scan this session's conversation for wiki-worthy candidates: non-obvious bug roots, architectural decisions, drift between code and docs, gotchas in external tools. For EACH candidate, propose a specific file + content + one-line rationale.
 
 **Why.** This is the step where compounded knowledge gets captured. Skip it and the wiki rots; auto-it and the wiki bloats with noise.
 
