@@ -109,7 +109,7 @@ wiki, and every future session inherits it.
 <details>
 <summary><b>💾 Optional: keep decisions when Claude compacts a long chat</b></summary>
 
-When a chat gets long, Claude Code replaces its history with one summary, and details can drop out before you save and sync. The [precompact-save](https://github.com/aksheyw/claude-code-precompact-save) hook runs just before that. It saves a short note of decisions and open items to `wiki/_inbox/`, and `/cb-save-sync` merges it with your approval. Details: [docs/precompact-save.md](docs/precompact-save.md).
+When a chat gets long, Claude Code replaces its history with one summary, and details can drop out before you save and sync. The [precompact-save](https://github.com/aksheyw/claude-code-precompact-save) hook runs just before that. It saves a short note of decisions and open items to `_local/precompact-notes/`, and `/cb-save-sync` merges it into the wiki with your approval. Details: [docs/precompact-save.md](docs/precompact-save.md).
 
 </details>
 

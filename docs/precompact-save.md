@@ -5,17 +5,15 @@ When a chat gets long, Claude Code compacts it: it replaces the history with one
 The [precompact-save](https://github.com/aksheyw/claude-code-precompact-save) hook closes that gap. A hook is a small script Claude Code runs automatically at a fixed moment. This one runs just before compaction and does two things:
 
 1. It tells the summary to keep your decisions, open requests, file paths and numbers.
-2. It has a model write a short note of decisions, findings and open items, in the background. In a context-bridge project the note goes to `wiki/_inbox/`.
+2. It has a model write a short note of decisions, findings and open items, in the background, to `_local/precompact-notes/` in your project. That folder ignores itself in git.
 
 ## How it fits context-bridge
 
-- `/cb-save-sync` step 6 reads `wiki/_inbox/` first. Each note is a list of claims. You approve, edit or skip each one, like any other wiki candidate. Then the note is deleted.
-- Step 2 never stages `wiki/_inbox/`. The hook also puts a `.gitignore` inside `_inbox/`, so git ignores the notes.
-
-- `scripts/wiki-lint.py` skips `_inbox/`, because its notes are not wiki pages yet.
+- `/cb-save-sync` step 6 reads `_local/precompact-notes/` first. Each note is a list of claims. You approve, edit or skip each one, like any other wiki candidate. Then the note is deleted.
+- The notes never sit inside `wiki/`, so the wiki lint and your commits never see them.
 
 ## Install
 
-Follow the install steps in the [precompact-save README](https://github.com/aksheyw/claude-code-precompact-save#install). Nothing in context-bridge needs to change. The hook finds `wiki/` on its own.
+Follow the install steps in the [precompact-save README](https://github.com/aksheyw/claude-code-precompact-save#install). Nothing in context-bridge needs to change.
 
-Without the hook, `_inbox/` never exists and step 6 skips the inbox check.
+Without the hook, the folder never exists and step 6 skips this check.
