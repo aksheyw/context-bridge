@@ -116,7 +116,8 @@ def link_target(raw: str) -> str:
 # --- the checks --------------------------------------------------------------
 
 def collect_pages(wiki_dir: Path) -> list[Path]:
-    return sorted(p for p in wiki_dir.rglob("*.md"))
+    # _inbox/ holds unmerged notes from the optional precompact-save hook; they are not wiki pages yet.
+    return sorted(p for p in wiki_dir.rglob("*.md") if "_inbox" not in p.relative_to(wiki_dir).parts)
 
 
 def check_frontmatter(page: Path, fm: dict[str, str] | None) -> list[str]:
