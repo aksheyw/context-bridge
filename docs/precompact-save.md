@@ -9,7 +9,7 @@ The [precompact-save](https://github.com/aksheyw/claude-code-precompact-save) ho
 
 ## How it fits context-bridge
 
-- `/cb-save-sync` step 6 reads `_local/precompact-notes/` first. Each note is a list of claims. You approve, edit or skip each one, like any other wiki candidate. Then the note is deleted.
+- `/cb-save-sync` step 6 reads `_local/precompact-notes/` first (or `<PRECOMPACT_SAVE_DIR>/precompact-notes/` if you changed that setting). Each note is a list of claims. You approve, edit or skip each one, like any other wiki candidate. Then the note is deleted.
 - The notes never sit inside `wiki/`, so the wiki lint and your commits never see them.
 
 ## Install
