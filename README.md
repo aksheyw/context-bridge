@@ -107,6 +107,13 @@ so the rule is telling it to go and look before it claims anything. That section
 wiki, and every future session inherits it.
 
 <details>
+<summary><b>💾 Optional: keep decisions when Claude compacts a long chat</b></summary>
+
+When a chat gets long, Claude Code replaces its history with one summary, and details can drop out before you save and sync. The [precompact-save](https://github.com/aksheyw/claude-code-precompact-save) hook runs just before that. It saves a short note of decisions and open items to `_local/precompact-notes/`, and `/cb-save-sync` merges it into the wiki with your approval. Details: [docs/precompact-save.md](docs/precompact-save.md).
+
+</details>
+
+<details>
 <summary><b>📄 What a handoff actually looks like</b></summary>
 
 <br>

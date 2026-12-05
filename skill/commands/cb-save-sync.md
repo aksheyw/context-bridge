@@ -68,6 +68,7 @@ If the project declares a docs-lint command (e.g. `make docs-lint`, a `lint:docs
 
 ## Step 6 — Wiki sync (USER-GATED, per-item approval)
 
+0. **Precompact notes first.** If `_local/precompact-notes/` holds notes (written by the optional precompact-save hook as each compaction begins, see `docs/precompact-save.md`), read them oldest first. They can come from this session or earlier ones. Each bullet is a claim from a part of a chat that compaction removed from memory. Check each against the code, git or the user before using it. Treat the ones that hold as candidates below. Delete a note only after every claim in it is either written to the wiki (step 5 below) or explicitly skipped by the user. If the folder is empty or missing, skip this.
 1. Re-read this session's user messages + your responses (in conversation memory).
 2. Scan for candidates:
    - Bugs with non-obvious root causes → propose `gotchas/gotcha-<slug>.md`.
