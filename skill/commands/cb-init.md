@@ -31,21 +31,27 @@ In a project without git, every file is in the third group.
 a. **Ignore lines.** Write one line per ignored file, for its new path. Example: `.claude/wiki/notes/a-private.md` needs `/wiki/notes/a-private.md`. Never write one blanket `wiki/` line. It would hide pages that are tracked or visible today. Also run `git check-ignore --no-index -v` on the new path of every file that is NOT ignored today. If an existing rule would hide one of them after the move, list it in the plan.
 b. **Relative links and symlinks that leave the wiki.** Check each relative link, and each relative symlink target, in the moved files. If it points outside `.claude/wiki/`, work out the file it points at today. Then write the new relative path to that SAME file from the new place. Example: in `.claude/wiki/topic.md`, `../rules.md` points at `.claude/rules.md`, so after the move it becomes `../.claude/rules.md`. Links that stay inside the wiki do not change.
 c. **CLAUDE.md paths.** List every `.claude/wiki/` in the project's CLAUDE.md. Each one becomes `wiki/`.
+d. **Backup.** The backup folder is `_local/backups/<YYYY-MM-DD>-claude-wiki/` (today's date). If it already exists, stop and tell the user. Change nothing. In a git repo, run `git check-ignore -q _local/backups/<YYYY-MM-DD>-claude-wiki/x` on that exact path, so a negation rule cannot slip through. If it is not ignored, list one change in the plan: add `/_local/` on its own line to the root `.gitignore`. Nothing is written yet.
+
+In a project without git, skip every `git` command in this plan, and plan no `.gitignore` change at all: no ignore lines in (a), no `/_local/` line in (d), and no `git check-ignore`.
 
 ### Doing the move (first action of Step 3, only after the final yes)
 
-1. Check again that `wiki/` does not exist, and list `.claude/wiki/` again. If `wiki/` exists now, or the file list differs from the one in the approved plan (a note was added, removed or renamed meanwhile), stop. Change nothing, show the difference, and offer a fresh plan.
-2. Add the ignore lines from (a) to the project's root `.gitignore`.
-3. Move the folder. In a git repo where `git ls-files -- .claude/wiki` lists any file, run `git mv .claude/wiki wiki`, so tracked files stay tracked as renames. Otherwise run `mv .claude/wiki wiki`.
-4. Apply the changes from (b) and (c).
-5. Verify. If any check fails, stop and report it:
+1. Check again that `wiki/` does not exist, that the backup folder from (d) does not exist, and list `.claude/wiki/` again. If `wiki/` or the backup folder exists now, or the file list differs from the one in the approved plan (a note was added, removed or renamed meanwhile), stop. Change nothing, show the difference, and offer a fresh plan.
+2. Back up, as (d) planned. Add the `/_local/` line first if the plan has it. Then copy the old folder's contents without following symlinks: `mkdir -p _local/backups/<YYYY-MM-DD>-claude-wiki && cp -RP .claude/wiki/. _local/backups/<YYYY-MM-DD>-claude-wiki/`. Count the entries in both folders with a trailing `/.`, so a symlinked root is followed: `find .claude/wiki/. \( -type f -o -type l \)` and `find _local/backups/<YYYY-MM-DD>-claude-wiki/. \( -type f -o -type l \)`. If the counts differ, stop. Change nothing else, and report it.
+3. Add the ignore lines from (a) to the project's root `.gitignore`.
+4. Move the folder. In a git repo where `git ls-files -- .claude/wiki` lists any file, run `git mv .claude/wiki wiki`, so tracked files stay tracked as renames. Otherwise run `mv .claude/wiki wiki`.
+5. Apply the changes from (b) and (c).
+6. Verify. If any check fails, stop and report it. Name the backup folder in the report, so the user can restore from it:
    - `wiki/` holds the same page count the old folder had.
    - There is no `wiki/wiki/` folder. If there is one, another session created `wiki/` during the move: do not write anything more, and tell the user to move `wiki/wiki/` back to `.claude/wiki/` before anything else.
    - Every file that was ignored is still ignored at its new path (`git check-ignore`).
    - Every file that was tracked is still tracked at its new path (`git ls-files`).
-6. Show `git status --untracked-files=all`.
+7. Show `git status --untracked-files=all`.
 
-Then the rest of Step 3 runs on `wiki/`.
+In a project without git, nothing is tracked or ignored. Skip every `git` command in this section: run `mv`, and skip the two git checks and the `git status`. The page count and `wiki/wiki/` checks still run.
+
+Then the rest of Step 3 runs on `wiki/`. Keep the backup. Tell the user where it is, and that they can delete it once the wiki works.
 
 ## Step 0 — Verify environment + locate templates
 
@@ -67,7 +73,7 @@ Check and report ALL of the following before changing anything:
    - If it contains [Karpathy LLMwiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)-style files (`_log.md` + `_schema.md`) but no `_hot.md` — offer migration (Step 3, "existing-wiki path").
    - Anything else — offer migration (Step 3, "existing-wiki path").
 3. **Existing `CLAUDE.md`.** Note whether it exists. If yes, search it for the marker `<!-- context-bridge:begin -->`. If marker found — already initialised in CLAUDE.md (Step 4 will skip append).
-4. **Git status.** Run `git status --porcelain`. If there are uncommitted changes, mention them. Do NOT abort — adopters may legitimately be mid-work — but flag for awareness.
+4. **Git status.** If the project is not a git repo, report `no git` and skip this check. Otherwise run `git status --porcelain`. If there are uncommitted changes, mention them. Do NOT abort — adopters may legitimately be mid-work — but flag for awareness.
 
 Print a single summary block:
 
@@ -79,7 +85,7 @@ context-bridge /cb-init pre-flight
   wiki/               : <missing | already cb | needs migration | other>
   .claude/wiki/       : <missing | N pages, old place | N pages, both folders exist>
   CLAUDE.md           : <missing | exists, no cb marker | exists, cb marker present>
-  uncommitted changes : <count or 'none'>
+  uncommitted changes : <count | 'none' | 'no git'>
 ```
 
 ## Step 2 — Confirm with user before any write
