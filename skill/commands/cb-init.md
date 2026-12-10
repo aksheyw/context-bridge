@@ -36,7 +36,7 @@ d. **Backup.** Name the backup folder: `_local/backups/<YYYY-MM-DD>-claude-wiki/
 ### Doing the move (first action of Step 3, only after the final yes)
 
 1. Check again that `wiki/` does not exist, and list `.claude/wiki/` again. If `wiki/` exists now, or the file list differs from the one in the approved plan (a note was added, removed or renamed meanwhile), stop. Change nothing, show the difference, and offer a fresh plan.
-2. Back up, as (d) planned. Add the `/_local/` line first if the plan has it. Then copy the old folder without following symlinks: `cp -R .claude/wiki _local/backups/<YYYY-MM-DD>-claude-wiki`. Count the pages in the copy. If the count differs from the old folder, stop. Change nothing else, and report it.
+2. Back up, as (d) planned. Add the `/_local/` line first if the plan has it. Then copy the old folder without following symlinks: `mkdir -p _local/backups && cp -R .claude/wiki _local/backups/<YYYY-MM-DD>-claude-wiki`. Count the pages in the copy. If the count differs from the old folder, stop. Change nothing else, and report it.
 3. Add the ignore lines from (a) to the project's root `.gitignore`.
 4. Move the folder. In a git repo where `git ls-files -- .claude/wiki` lists any file, run `git mv .claude/wiki wiki`, so tracked files stay tracked as renames. Otherwise run `mv .claude/wiki wiki`.
 5. Apply the changes from (b) and (c).
