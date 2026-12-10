@@ -33,12 +33,12 @@ b. **Relative links and symlinks that leave the wiki.** Check each relative link
 c. **CLAUDE.md paths.** List every `.claude/wiki/` in the project's CLAUDE.md. Each one becomes `wiki/`.
 d. **Backup.** The backup folder is `_local/backups/<YYYY-MM-DD>-claude-wiki/` (today's date). If it already exists, stop and tell the user. Change nothing. In a git repo, run `git check-ignore -q _local/backups/<YYYY-MM-DD>-claude-wiki/x` on that exact path, so a negation rule cannot slip through. If it is not ignored, list one change in the plan: add `/_local/` on its own line to the root `.gitignore`. Nothing is written yet.
 
-In a project without git, skip every `git` command in this plan: list no ignore lines in (a) and run no `git check-ignore`.
+In a project without git, skip every `git` command in this plan, and plan no `.gitignore` change at all: no ignore lines in (a), no `/_local/` line in (d), and no `git check-ignore`.
 
 ### Doing the move (first action of Step 3, only after the final yes)
 
 1. Check again that `wiki/` does not exist, that the backup folder from (d) does not exist, and list `.claude/wiki/` again. If `wiki/` or the backup folder exists now, or the file list differs from the one in the approved plan (a note was added, removed or renamed meanwhile), stop. Change nothing, show the difference, and offer a fresh plan.
-2. Back up, as (d) planned. Add the `/_local/` line first if the plan has it. Then copy the old folder's contents without following symlinks: `mkdir -p _local/backups/<YYYY-MM-DD>-claude-wiki && cp -RP .claude/wiki/. _local/backups/<YYYY-MM-DD>-claude-wiki/`. Count the entries in the copy the same way as the inventory (`find <folder> \( -type f -o -type l \)`). If the count differs from the old folder, stop. Change nothing else, and report it.
+2. Back up, as (d) planned. Add the `/_local/` line first if the plan has it. Then copy the old folder's contents without following symlinks: `mkdir -p _local/backups/<YYYY-MM-DD>-claude-wiki && cp -RP .claude/wiki/. _local/backups/<YYYY-MM-DD>-claude-wiki/`. Count the entries in both folders with a trailing `/.`, so a symlinked root is followed: `find .claude/wiki/. \( -type f -o -type l \)` and `find _local/backups/<YYYY-MM-DD>-claude-wiki/. \( -type f -o -type l \)`. If the counts differ, stop. Change nothing else, and report it.
 3. Add the ignore lines from (a) to the project's root `.gitignore`.
 4. Move the folder. In a git repo where `git ls-files -- .claude/wiki` lists any file, run `git mv .claude/wiki wiki`, so tracked files stay tracked as renames. Otherwise run `mv .claude/wiki wiki`.
 5. Apply the changes from (b) and (c).
