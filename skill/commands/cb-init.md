@@ -31,12 +31,14 @@ In a project without git, every file is in the third group.
 a. **Ignore lines.** Write one line per ignored file, for its new path. Example: `.claude/wiki/notes/a-private.md` needs `/wiki/notes/a-private.md`. Never write one blanket `wiki/` line. It would hide pages that are tracked or visible today. Also run `git check-ignore --no-index -v` on the new path of every file that is NOT ignored today. If an existing rule would hide one of them after the move, list it in the plan.
 b. **Relative links and symlinks that leave the wiki.** Check each relative link, and each relative symlink target, in the moved files. If it points outside `.claude/wiki/`, work out the file it points at today. Then write the new relative path to that SAME file from the new place. Example: in `.claude/wiki/topic.md`, `../rules.md` points at `.claude/rules.md`, so after the move it becomes `../.claude/rules.md`. Links that stay inside the wiki do not change.
 c. **CLAUDE.md paths.** List every `.claude/wiki/` in the project's CLAUDE.md. Each one becomes `wiki/`.
-d. **Backup.** Name the backup folder: `_local/backups/<YYYY-MM-DD>-claude-wiki/` (today's date). In a git repo, run `git check-ignore -q _local/x`. If `_local/` is not ignored, the plan adds one line, `/_local/`, to the root `.gitignore`, so the backup copy is never committed. If the backup folder already exists, stop and ask for another name.
+d. **Backup.** The backup folder is `_local/backups/<YYYY-MM-DD>-claude-wiki/` (today's date). If it already exists, stop and tell the user. Change nothing. In a git repo, run `git check-ignore -q _local/backups/<YYYY-MM-DD>-claude-wiki/x` on that exact path, so a negation rule cannot slip through. If it is not ignored, list one change in the plan: add `/_local/` on its own line to the root `.gitignore`. Nothing is written yet.
+
+In a project without git, skip every `git` command in this plan: list no ignore lines in (a) and run no `git check-ignore`.
 
 ### Doing the move (first action of Step 3, only after the final yes)
 
-1. Check again that `wiki/` does not exist, and list `.claude/wiki/` again. If `wiki/` exists now, or the file list differs from the one in the approved plan (a note was added, removed or renamed meanwhile), stop. Change nothing, show the difference, and offer a fresh plan.
-2. Back up, as (d) planned. Add the `/_local/` line first if the plan has it. Then copy the old folder without following symlinks: `mkdir -p _local/backups && cp -R .claude/wiki _local/backups/<YYYY-MM-DD>-claude-wiki`. Count the pages in the copy. If the count differs from the old folder, stop. Change nothing else, and report it.
+1. Check again that `wiki/` does not exist, that the backup folder from (d) does not exist, and list `.claude/wiki/` again. If `wiki/` or the backup folder exists now, or the file list differs from the one in the approved plan (a note was added, removed or renamed meanwhile), stop. Change nothing, show the difference, and offer a fresh plan.
+2. Back up, as (d) planned. Add the `/_local/` line first if the plan has it. Then copy the old folder's contents without following symlinks: `mkdir -p _local/backups/<YYYY-MM-DD>-claude-wiki && cp -RP .claude/wiki/. _local/backups/<YYYY-MM-DD>-claude-wiki/`. Count the entries in the copy the same way as the inventory (`find <folder> \( -type f -o -type l \)`). If the count differs from the old folder, stop. Change nothing else, and report it.
 3. Add the ignore lines from (a) to the project's root `.gitignore`.
 4. Move the folder. In a git repo where `git ls-files -- .claude/wiki` lists any file, run `git mv .claude/wiki wiki`, so tracked files stay tracked as renames. Otherwise run `mv .claude/wiki wiki`.
 5. Apply the changes from (b) and (c).
@@ -47,7 +49,7 @@ d. **Backup.** Name the backup folder: `_local/backups/<YYYY-MM-DD>-claude-wiki/
    - Every file that was tracked is still tracked at its new path (`git ls-files`).
 7. Show `git status --untracked-files=all`.
 
-In a project without git, nothing is tracked or ignored. Skip every `git` command in this section: plan no ignore lines, run `mv`, and skip the two git checks and the `git status`. The page count and `wiki/wiki/` checks still run.
+In a project without git, nothing is tracked or ignored. Skip every `git` command in this section: run `mv`, and skip the two git checks and the `git status`. The page count and `wiki/wiki/` checks still run.
 
 Then the rest of Step 3 runs on `wiki/`. Keep the backup. Tell the user where it is, and that they can delete it once the wiki works.
 
